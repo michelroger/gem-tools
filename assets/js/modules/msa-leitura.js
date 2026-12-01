@@ -307,12 +307,16 @@
   var voiceBanks = {
     fem: {
       vocalTaBuffer: null,
+      shortVocalTaBuffer: null,
       noteVoiceBuffers: {},
+      shortNoteVoiceBuffers: {},
       loaded: false
     },
     masc: {
       vocalTaBuffer: null,
+      shortVocalTaBuffer: null,
       noteVoiceBuffers: {},
+      shortNoteVoiceBuffers: {},
       loaded: false
     }
   };
@@ -481,20 +485,32 @@
       if (!voiceBanks[g]) return;
       if (voiceBanks[g].vocalTaBuffer && !force) return;
 
-      // 1. Vocal TA (Leitura Rítmica) - gravação de 10s contínua sem repetição e sem CD riscado
-      loadAudioVariation('./assets/audio/' + g + '/msa-ta-vocal.wav?v=2.8.3', function (dec) {
+      // 1. Vocal TA (Leitura Rítmica) - gravação contínua + variação curta para figuras rápidas
+      loadAudioVariation('./assets/audio/' + g + '/msa-ta-vocal.wav?v=2.9.9', function (dec) {
         voiceBanks[g].vocalTaBuffer = dec;
         console.log('MSA Áudio: TA [' + g + '] carregado (' + dec.duration.toFixed(2) + 's)');
       });
+      if (g === 'fem') {
+        loadAudioVariation('./assets/audio/fem/msa-ta-vocal-curto.wav?v=2.9.9', function (dec) {
+          voiceBanks.fem.shortVocalTaBuffer = dec;
+        });
+      }
 
-      // 2. 7 notas da Leitura Métrica - gravações de 10s contínuas cortadas no tempo exato
+      // 2. 7 notas da Leitura Métrica - gravações contínuas + variações curtas rápidas (fem)
       Object.keys(METRICA_BASE_NAMES).forEach(function (name) {
         var base = METRICA_BASE_NAMES[name];
-        loadAudioVariation('./assets/audio/' + g + '/msa-nota-' + base + '.wav?v=2.8.3', function (dec) {
+        loadAudioVariation('./assets/audio/' + g + '/msa-nota-' + base + '.wav?v=2.9.9', function (dec) {
           voiceBanks[g].noteVoiceBuffers[name] = dec;
           voiceBanks[g].noteVoiceBuffers[name.toLowerCase()] = dec;
           voiceBanks[g].noteVoiceBuffers[normalizeNoteKey(name)] = dec;
         });
+        if (g === 'fem') {
+          loadAudioVariation('./assets/audio/fem/msa-nota-' + base + '-curto.wav?v=2.9.9', function (dec) {
+            voiceBanks.fem.shortNoteVoiceBuffers[name] = dec;
+            voiceBanks.fem.shortNoteVoiceBuffers[name.toLowerCase()] = dec;
+            voiceBanks.fem.shortNoteVoiceBuffers[normalizeNoteKey(name)] = dec;
+          });
+        }
       });
     });
   }
@@ -797,7 +813,7 @@
     }
   }
 
-  function playVoiceAudioBuffer(buf, durationSec, scheduleTime) {
+  function playVoiceAudioBuffer(buf, durationSec, scheduleTime, isShortSample) {
     if (!state.somLeituraAtivo) return;
     if (!buf) {
       loadVoiceSamples(state.generoVoz, true);
@@ -827,6 +843,12 @@
     try {
       var src = ctx.createBufferSource();
       src.buffer = buf;
+      /* Para amostras curtas em notas muito rapidas (ex: semicolcheia/tercina < 0.22s),
+         ajusta suavemente o playbackRate ate 1.28x para caber a silaba inteira sem cortar a vogal. */
+      if (isShortSample && buf.duration > dur * 0.96) {
+        var rateBoost = Math.min(1.28, Math.max(1.0, buf.duration / Math.max(0.11, dur * 0.95)));
+        src.playbackRate.setValueAtTime(rateBoost, t);
+      }
 
       var g = ctx.createGain();
       g.gain.setValueAtTime(1.0, t);
@@ -1157,23 +1179,37 @@
     var bank = voiceBanks[g] || voiceBanks.fem;
     var dur = ev.durationSec;
 
+    var isShortDur = (g === 'fem') && (dur <= 0.34);
+
     // Se o exercício for rítmico percussivo ou o modo for 'ritmica': sempre falar "TA"
     if (state.modoLeitura === 'ritmica' || ev.pitchKey === 'unpitched' || !ev.name) {
       var taBuf = (g === 'masc')
         ? (voiceBanks.masc.vocalTaBuffer || bank.vocalTaBuffer)
-        : (voiceBanks.fem.vocalTaBuffer || bank.vocalTaBuffer);
-      if (taBuf) playVoiceAudioBuffer(taBuf, dur, scheduleTime);
+        : ((isShortDur && voiceBanks.fem.shortVocalTaBuffer) || voiceBanks.fem.vocalTaBuffer || bank.vocalTaBuffer);
+      if (taBuf) playVoiceAudioBuffer(taBuf, dur, scheduleTime, isShortDur && taBuf === voiceBanks.fem.shortVocalTaBuffer);
     } else {
       // Leitura Métrica: fala o nome correto de cada nota (Dó, Ré, Mi, Fá, Sol, Lá, Si)
       var norm = normalizeNoteKey(ev.name);
-      var mBuf = (g === 'masc')
-        ? (voiceBanks.masc.noteVoiceBuffers[norm] ||
-           voiceBanks.masc.noteVoiceBuffers[norm.toLowerCase()] ||
-           voiceBanks.masc.noteVoiceBuffers['Dó'])
-        : (voiceBanks.fem.noteVoiceBuffers[norm] ||
-           voiceBanks.fem.noteVoiceBuffers[norm.toLowerCase()] ||
-           voiceBanks.fem.noteVoiceBuffers['Dó']);
-      if (mBuf) playVoiceAudioBuffer(mBuf, dur, scheduleTime);
+      var mBuf;
+      var usedShort = false;
+      if (g === 'masc') {
+        mBuf = voiceBanks.masc.noteVoiceBuffers[norm] ||
+               voiceBanks.masc.noteVoiceBuffers[norm.toLowerCase()] ||
+               voiceBanks.masc.noteVoiceBuffers['Dó'];
+      } else {
+        var shortFem = isShortDur
+          ? (voiceBanks.fem.shortNoteVoiceBuffers[norm] || voiceBanks.fem.shortNoteVoiceBuffers[norm.toLowerCase()])
+          : null;
+        if (shortFem) {
+          mBuf = shortFem;
+          usedShort = true;
+        } else {
+          mBuf = voiceBanks.fem.noteVoiceBuffers[norm] ||
+                 voiceBanks.fem.noteVoiceBuffers[norm.toLowerCase()] ||
+                 voiceBanks.fem.noteVoiceBuffers['Dó'];
+        }
+      }
+      if (mBuf) playVoiceAudioBuffer(mBuf, dur, scheduleTime, usedShort);
     }
   }
 
