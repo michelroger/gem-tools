@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.9.5';
+  const APP_VERSION = '2.9.6';
   const APP_VERSION_LABEL = 'Beta';
   const THEME_STORAGE_KEY = 'orquestra-theme';
   /** MusicXML servido junto ao index (GitHub Pages ou servidor local). */
@@ -6771,19 +6771,21 @@
     if (band) band.style.display = 'none';
   }
 
-  function collectLyricLinesBelowRect(container, topMin, topMax) {
+  function collectLyricLinesBelowRect(container, topMin, topMax, zoomScale) {
+    var zs = (isFinite(zoomScale) && zoomScale > 0.1) ? zoomScale : 1;
     var svgs = container.querySelectorAll('svg');
     var items = [];
+    var maxFontH = Math.max(14, 28 * zs);
     for (var s = 0; s < svgs.length; s++) {
       var texts = svgs[s].querySelectorAll('text');
       for (var t = 0; t < texts.length; t++) {
         var el = texts[t];
         var txt = String(el.textContent || '').trim();
         if (!txt) continue;
-        /* Ignora numeros puros isolados de dedilhado/compasso (ex: "0", "1", "2", "3", "4") e simbolos de tempo */
-        if (/^[0-9]+$/.test(txt) || /^[=*()]+$/.test(txt)) continue;
+        /* Ignora numeros puros isolados de dedilhado/compasso, simbolos de tempo e asteriscos */
+        if (/^[0-9]+$/.test(txt) || /^[=*()]+$/.test(txt) || /^-\s*\d+$/.test(txt)) continue;
         var r = el.getBoundingClientRect();
-        if (!r || r.width <= 0 || r.height <= 0 || r.height > 26) continue;
+        if (!r || r.width <= 0 || r.height <= 0 || r.height > maxFontH) continue;
         if (r.top < topMin || r.top > topMax) continue;
         items.push({ el: el, txt: txt, rect: r });
       }
@@ -6791,13 +6793,14 @@
     if (!items.length) return [];
     items.sort(function (a, b) { return a.rect.top - b.rect.top; });
 
-    /* Agrupa em linhas horizontais (estrofes 1, 2, 3, 4...) com tolerancia vertical */
+    /* Agrupa em linhas horizontais (estrofes 1, 2, 3, 4...) com tolerancia proporcional ao zoom */
+    var lineTol = Math.max(3, 8 * zs);
     var lines = [];
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
       var placed = false;
       for (var l = 0; l < lines.length; l++) {
-        if (Math.abs(it.rect.top - lines[l].avgTop) <= 10) {
+        if (Math.abs(it.rect.top - lines[l].avgTop) <= lineTol) {
           lines[l].items.push(it);
           lines[l].avgTop = (lines[l].avgTop * (lines[l].items.length - 1) + it.rect.top) / lines[l].items.length;
           placed = true;
@@ -6809,7 +6812,16 @@
       }
     }
     lines.sort(function (a, b) { return a.avgTop - b.avgTop; });
-    return lines;
+
+    /* Mantem apenas o primeiro bloco contiguo de estrofes (pertencente ao sistema atual),
+       descartando linhas que ja estejam no proximo sistema abaixo. */
+    var blockMaxGap = Math.max(14, 34 * zs);
+    var firstBlock = [lines[0]];
+    for (var bi = 1; bi < lines.length; bi++) {
+      if ((lines[bi].avgTop - lines[bi - 1].avgTop) > blockMaxGap) break;
+      firstBlock.push(lines[bi]);
+    }
+    return firstBlock;
   }
 
   function ensurePlayerLyricBandElement(container) {
@@ -6848,9 +6860,14 @@
     }
 
     var zoomScale = Number(playerZoomLevel) || 1;
-    var topMin = cursorRect.bottom - (8 * zoomScale);
-    var topMax = cursorRect.bottom + (145 * zoomScale);
-    var lines = collectLyricLinesBelowRect(container, topMin, topMax);
+    /* Com 1 voz, a letra fica abaixo da pauta; com 2-4 vozes, a letra do Soprano fica DENTRO do cursor
+       (entre a 1a e a 2a pauta). Por isso buscamos a partir de logo abaixo do topo do cursor! */
+    var isMultiStaffCursor = cursorRect.height > (75 * zoomScale);
+    var topMin = cursorRect.top + (18 * zoomScale);
+    var topMax = isMultiStaffCursor
+      ? (cursorRect.bottom + (10 * zoomScale))
+      : (cursorRect.bottom + (155 * zoomScale));
+    var lines = collectLyricLinesBelowRect(container, topMin, topMax, zoomScale);
     if (!lines.length) {
       clearPlayerActiveLyricHighlight();
       return;
@@ -12113,7 +12130,10 @@
         if (!cursorEl) return;
         var cr = cursorEl.getBoundingClientRect();
         var zoomScale = Number(playerZoomLevel) || 1;
-        var lines = collectLyricLinesBelowRect(osmdContainerForLyrics, cr.bottom - (8 * zoomScale), cr.bottom + (145 * zoomScale));
+        var isMultiStaff = cr.height > (75 * zoomScale);
+        var topMinC = cr.top + (18 * zoomScale);
+        var topMaxC = isMultiStaff ? (cr.bottom + (10 * zoomScale)) : (cr.bottom + (155 * zoomScale));
+        var lines = collectLyricLinesBelowRect(osmdContainerForLyrics, topMinC, topMaxC, zoomScale);
         for (var li = 0; li < lines.length; li++) {
           for (var ii = 0; ii < lines[li].items.length; ii++) {
             if (lines[li].items[ii].el === tgt) {
