@@ -26,6 +26,18 @@
     importedScorePartB.setAttribute('id', partId);
     importedPartB.setAttribute('id', partId);
 
+    /* Remove marcacoes de andamento/sistema duplicadas (ex: "- 66" repetido 4x no topo)
+       nas partes secundarias, preservando apenas <sound tempo> se necessario. */
+    var dupDirs = Array.prototype.slice.call(importedPartB.querySelectorAll('direction'));
+    for (var d = 0; d < dupDirs.length; d++) {
+      var dirEl = dupDirs[d];
+      var isSystemTop = dirEl.getAttribute('system') === 'only-top';
+      var hasMetro = !!dirEl.querySelector('metronome');
+      if (isSystemTop || hasMetro) {
+        if (dirEl.parentNode) dirEl.parentNode.removeChild(dirEl);
+      }
+    }
+
     partListA.appendChild(importedScorePartB);
     rootA.appendChild(importedPartB);
 
