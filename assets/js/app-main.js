@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.9.1';
+  const APP_VERSION = '2.9.2';
   const APP_VERSION_LABEL = 'Beta';
   const THEME_STORAGE_KEY = 'orquestra-theme';
   /** MusicXML servido junto ao index (GitHub Pages ou servidor local). */
@@ -10182,12 +10182,7 @@
   }
 
   function isStaffRushHinoUnlocked(hinoNum, student) {
-    if (hinoNum === 1) return true; // Hino 1 sempre desbloqueado
-    if (!student) return false;
-    student.staffRushHinosProgress = student.staffRushHinosProgress || {};
-    var hinoKey = String(hinoNum);
-    var prog = student.staffRushHinosProgress[hinoKey];
-    return !!(prog && prog.unlocked);
+    return hinoNum >= 1 && hinoNum <= HINOS_TOTAL;
   }
 
   function updateStaffRushHinoSelectorUI() {
@@ -10216,12 +10211,9 @@
       tabHino.textContent = 'Modo Hino ' + staffRushHinoNumber + ' Soprano';
     }
 
-    // Atualiza botão anterior
+    // Atualiza botão anterior e próximo (navegação livre entre os 480 hinos)
     btnPrev.disabled = (staffRushHinoNumber <= 1);
-
-    // Atualiza botão próximo
-    var nextUnlocked = isStaffRushHinoUnlocked(staffRushHinoNumber + 1, st);
-    btnNext.disabled = (staffRushHinoNumber >= HINOS_TOTAL || !nextUnlocked);
+    btnNext.disabled = (staffRushHinoNumber >= HINOS_TOTAL);
   }
 
   // ========== STAFF RUSH (CORRIDA DE NOTAS) LOGIC ==========
@@ -10437,22 +10429,43 @@
   }
 
   function loadAndSetupHino() {
-    var hinoUrl = 'xml/colecoes/hinario5-ccb/do/violino/' + staffRushHinoNumber + '_s.musicxml';
-    
+    var completeUrl = 'xml/colecoes/hinario5-ccb/completo/' + staffRushHinoNumber + '.musicxml?v=' + encodeURIComponent(APP_VERSION);
+    var legacyUrl = 'xml/colecoes/hinario5-ccb/do/violino/' + staffRushHinoNumber + '_s.musicxml?v=' + encodeURIComponent(APP_VERSION);
+
     // Mostra indicador de carregamento
     var notesGroup = document.getElementById('staffRushNotesGroup');
     if (notesGroup) notesGroup.innerHTML = '';
-    
+
     var overlay = document.getElementById('staffRushScreenOverlay');
     var overlayText = document.getElementById('staffRushOverlayText');
     if (overlay) overlay.style.display = 'flex';
-    if (overlayText) overlayText.textContent = 'Carregando hino...';
+    if (overlayText) overlayText.textContent = 'Carregando hino ' + staffRushHinoNumber + '...';
 
-    fetch(hinoUrl)
+    var fetchHinoXml = fetch(completeUrl)
       .then(function (res) {
-        if (!res.ok) throw new Error('Hino não encontrado');
+        if (!res.ok) throw new Error('Completo indisponível');
         return res.text();
       })
+      .then(function (fullXml) {
+        var adapter = window.PlayerHinarioAdapter;
+        var voiceXml = (adapter && typeof adapter.extractAndAdaptVoice === 'function')
+          ? adapter.extractAndAdaptVoice(fullXml, 's', 'violino')
+          : fullXml;
+        if (!voiceXml) throw new Error('Falha ao extrair Soprano');
+        /* Na Corrida de Notas jogamos 1 passagem limpa do hino (sem multiplicar por 3-4 estrofes) */
+        voiceXml = voiceXml
+          .replace(/<miscellaneous-field\b[^>]*name="hinario-verse-count"[^>]*>[\s\S]*?<\/miscellaneous-field>/gi, '')
+          .replace(/<lyric\b[^>]*>[\s\S]*?<\/lyric>/gi, '');
+        return voiceXml;
+      })
+      .catch(function () {
+        return fetch(legacyUrl).then(function (res) {
+          if (!res.ok) throw new Error('Hino não encontrado');
+          return res.text();
+        });
+      });
+
+    fetchHinoXml
       .then(function (xmlText) {
         if (typeof window.PlayerMusicXmlUtils === 'undefined' || typeof window.PlayerMusicXmlUtils.parseMusicXml !== 'function') {
           throw new Error('Parser do Player não carregado');
@@ -11688,14 +11701,27 @@
     if (btnNext) {
       btnNext.addEventListener('click', function () {
         if (staffRushHinoNumber < HINOS_TOTAL) {
-          var st = getActiveHinosStudent();
-          if (isStaffRushHinoUnlocked(staffRushHinoNumber + 1, st)) {
-            staffRushHinoNumber++;
-            updateStaffRushHinoSelectorUI();
-            var overlayTitle = document.getElementById('staffRushOverlayTitle');
-            if (overlayTitle) {
-              overlayTitle.textContent = 'Modo Hino ' + staffRushHinoNumber + ' (Guitar Hero)';
-            }
+          staffRushHinoNumber++;
+          updateStaffRushHinoSelectorUI();
+          var overlayTitle = document.getElementById('staffRushOverlayTitle');
+          if (overlayTitle) {
+            overlayTitle.textContent = 'Modo Hino ' + staffRushHinoNumber + ' (Guitar Hero)';
+          }
+        }
+      });
+    }
+    var staffRushHinoLabel = document.getElementById('staffRushHinoLabel');
+    if (staffRushHinoLabel) {
+      staffRushHinoLabel.addEventListener('click', function () {
+        var entrada = window.prompt('Digite o número do hino (1 a ' + HINOS_TOTAL + '):', String(staffRushHinoNumber));
+        if (entrada === null) return;
+        var num = parseInt(String(entrada).trim(), 10);
+        if (isFinite(num) && num >= 1 && num <= HINOS_TOTAL) {
+          staffRushHinoNumber = num;
+          updateStaffRushHinoSelectorUI();
+          var overlayTitle = document.getElementById('staffRushOverlayTitle');
+          if (overlayTitle) {
+            overlayTitle.textContent = 'Modo Hino ' + staffRushHinoNumber + ' (Guitar Hero)';
           }
         }
       });
