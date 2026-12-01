@@ -49,15 +49,18 @@
     }
   };
 
-  /* Regras de transposicao escrita (em relacao a partitura em Do) e clave por instrumento. */
+  /* Regras de transposicao escrita (em relacao a partitura em Do) e clave por instrumento (padrao MOO CCB). */
   var INSTRUMENT_PROFILES = {
     violin:     { isString: true,  chromatic: 0,  diatonic: 0,  fifthsDelta: 0, preferredClef: { sign: 'G', line: 2 }, applyClefVoices: ['s', 'c'] },
     viola:      { isString: true,  chromatic: 0,  diatonic: 0,  fifthsDelta: 0, preferredClef: { sign: 'C', line: 3 }, applyClefVoices: ['c', 't'] },
     violoncelo: { isString: true,  chromatic: 0,  diatonic: 0,  fifthsDelta: 0, preferredClef: { sign: 'F', line: 4 }, applyClefVoices: ['t', 'b'] },
-    flauta:     { isString: false, chromatic: 0,  diatonic: 0,  fifthsDelta: 0, preferredClef: { sign: 'G', line: 2 }, applyClefVoices: ['s', 'c'] },
+    flauta:     { isString: false, chromatic: 0,  diatonic: 0,  fifthsDelta: 0, preferredClef: { sign: 'G', line: 2 }, applyClefVoices: ['s', 'c'], autoOctaveUpBelowMidi: 60 },
+    oboe:       { isString: false, chromatic: 0,  diatonic: 0,  fifthsDelta: 0, preferredClef: { sign: 'G', line: 2 }, applyClefVoices: ['s', 'c'] },
     clarinete:  { isString: false, chromatic: 2,  diatonic: 1,  fifthsDelta: 2, preferredClef: { sign: 'G', line: 2 }, applyClefVoices: ['s', 'c', 't'] },
-    trompete:   { isString: false, chromatic: 2,  diatonic: 1,  fifthsDelta: 2, preferredClef: { sign: 'G', line: 2 }, applyClefVoices: ['s', 'c'] },
     saxofone:   { isString: false, chromatic: 9,  diatonic: 5,  fifthsDelta: 3, preferredClef: { sign: 'G', line: 2 }, applyClefVoices: ['s', 'c', 't'] },
+    fagote:     { isString: false, chromatic: 0,  diatonic: 0,  fifthsDelta: 0, preferredClef: { sign: 'F', line: 4 }, applyClefVoices: ['t', 'b'] },
+    trompete:   { isString: false, chromatic: 2,  diatonic: 1,  fifthsDelta: 2, preferredClef: { sign: 'G', line: 2 }, applyClefVoices: ['s', 'c'] },
+    trompa:     { isString: false, chromatic: 7,  diatonic: 4,  fifthsDelta: 1, preferredClef: { sign: 'G', line: 2 }, applyClefVoices: ['s', 'c', 't'] },
     trombone:   { isString: false, chromatic: 0,  diatonic: 0,  fifthsDelta: 0, preferredClef: { sign: 'F', line: 4 }, applyClefVoices: ['t', 'b'] },
     tuba:       { isString: false, chromatic: 0,  diatonic: 0,  fifthsDelta: 0, preferredClef: { sign: 'F', line: 4 }, applyClefVoices: ['t', 'b'] },
     orgao:      { isString: false, chromatic: 0,  diatonic: 0,  fifthsDelta: 0, preferredClef: null,                   applyClefVoices: [] }
@@ -808,12 +811,54 @@
         }
       }
 
-      /* Transposicao (Sib / Mib) apos separar a voz */
+      /* Transposicao (Sib / Mib / Fa) apos separar a voz */
       if (profile.chromatic || profile.diatonic) {
         var mNotes = measure.querySelectorAll('note > pitch');
         for (var np = 0; np < mNotes.length; np++) {
           transposePitchNode(mNotes[np], profile.diatonic, profile.chromatic);
         }
+      }
+    }
+
+    /* Oitavacao automatica conforme extensao do instrumento (ex: Flauta sobe 8a acima se descer abaixo de Do4;
+       Tenor em Clarineta/Trompa/Sax sobe 8a acima se ficar abaixo de Sol3 na Clave de Sol). */
+    var octaveShift = 0;
+    if (profile.autoOctaveUpBelowMidi && (v === 's' || v === 'c')) {
+      var minPartMidi = Infinity;
+      var allPartNotes = targetPart.querySelectorAll('note');
+      for (var pnIdx = 0; pnIdx < allPartNotes.length; pnIdx++) {
+        var nm = noteElementMidi(allPartNotes[pnIdx]);
+        if (nm != null && nm < minPartMidi) minPartMidi = nm;
+      }
+      if (isFinite(minPartMidi) && minPartMidi < profile.autoOctaveUpBelowMidi) {
+        octaveShift = 1;
+      }
+    } else if ((instKey === 'clarinete' || instKey === 'trompa' || instKey === 'saxofone') && v === 't') {
+      var minTenorMidi = Infinity;
+      var allTenorNotes = targetPart.querySelectorAll('note');
+      for (var tnIdx = 0; tnIdx < allTenorNotes.length; tnIdx++) {
+        var tnm = noteElementMidi(allTenorNotes[tnIdx]);
+        if (tnm != null && tnm < minTenorMidi) minTenorMidi = tnm;
+      }
+      if (isFinite(minTenorMidi) && minTenorMidi < 55) {
+        octaveShift = 1;
+      }
+    } else if (instKey === 'saxofone' && v === 's') {
+      var maxSaxMidi = -Infinity;
+      var allSaxNotes = targetPart.querySelectorAll('note');
+      for (var sxIdx = 0; sxIdx < allSaxNotes.length; sxIdx++) {
+        var sxm = noteElementMidi(allSaxNotes[sxIdx]);
+        if (sxm != null && sxm > maxSaxMidi) maxSaxMidi = sxm;
+      }
+      if (isFinite(maxSaxMidi) && maxSaxMidi > 84) {
+        octaveShift = -1;
+      }
+    }
+
+    if (octaveShift !== 0) {
+      var shiftPitches = targetPart.querySelectorAll('note > pitch');
+      for (var spIdx = 0; spIdx < shiftPitches.length; spIdx++) {
+        transposePitchNode(shiftPitches[spIdx], octaveShift * 7, octaveShift * 12);
       }
     }
 

@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.9.4';
+  const APP_VERSION = '2.9.5';
   const APP_VERSION_LABEL = 'Beta';
   const THEME_STORAGE_KEY = 'orquestra-theme';
   /** MusicXML servido junto ao index (GitHub Pages ou servidor local). */
@@ -5324,8 +5324,17 @@
       refreshHinosVoiceButtons();
     }
     if (currentMode === 'player') {
+      /* Seleciona a voz padrao oficial da CCB conforme o instrumento escolhido */
       if (inst.id === 'orgao') {
         playerSelectedVoices = ['s', 'c', 't', 'b'];
+      } else if (inst.id === 'viola' || inst.id === 'saxofone' || inst.id === 'trompa') {
+        playerSelectedVoices = ['c'];
+      } else if (inst.id === 'violoncelo' || inst.id === 'trombone' || inst.id === 'fagote') {
+        playerSelectedVoices = ['t'];
+      } else if (inst.id === 'tuba') {
+        playerSelectedVoices = ['b'];
+      } else {
+        playerSelectedVoices = ['s'];
       }
       renderPlayerCatalogControls();
       loadPlayerFromCatalogSelection(false);
