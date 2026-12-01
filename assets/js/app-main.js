@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.9.2';
+  const APP_VERSION = '2.9.3';
   const APP_VERSION_LABEL = 'Beta';
   const THEME_STORAGE_KEY = 'orquestra-theme';
   /** MusicXML servido junto ao index (GitHub Pages ou servidor local). */
@@ -296,6 +296,29 @@
       },
       freqBoard: [
         [65.41], [73.42], [82.41], [87.31], [98.00], [110.00], [123.47]
+      ]
+    },
+    // TECLAS (Órgão Eletrônico CCB — toca as 4 vozes S, C, T, B)
+    {
+      id: 'orgao',
+      nome: 'Órgão',
+      emoji: '🎹',
+      tipo: 'tecla',
+      soundfont: 'church_organ',
+      descricao: 'Órgão eletrônico CCB — 4 vozes (Soprano, Contralto, Tenor e Baixo)',
+      dedilhado: 'teclas',
+      notas: ['do', 're', 'mi', 'fa', 'sol', 'la', 'si'],
+      fingeringMap: {
+        do: 'tecla Dó (4 vozes)',
+        re: 'tecla Ré (4 vozes)',
+        mi: 'tecla Mi (4 vozes)',
+        fa: 'tecla Fá (4 vozes)',
+        sol: 'tecla Sol (4 vozes)',
+        la: 'tecla Lá (4 vozes)',
+        si: 'tecla Si (4 vozes)'
+      },
+      freqBoard: [
+        [261.63], [293.66], [329.63], [349.23], [392.00], [440.00], [493.88]
       ]
     },
     // VOZ (som GM + nome em solfejo na reprodução do player)
@@ -4294,6 +4317,7 @@
     if (inst === 'trompa') return { attack: 0.015, release: 0.38, gainMul: 0.94 };
     if (inst === 'trombone') return { attack: 0.013, release: 0.34, gainMul: 0.92 };
     if (inst === 'tuba') return { attack: 0.024, release: 0.48, gainMul: 0.96 };
+    if (inst === 'orgao') return { attack: 0.015, release: 0.42, gainMul: 0.78 };
     if (inst === 'voz') return { attack: 0.024, release: 0.55, gainMul: 0.82 };
     return { attack: 0.012, release: 0.34, gainMul: 0.95 };
   }
@@ -5246,7 +5270,7 @@
       }
     }
     // Instrumentos de sopro/metal: teclas/válvulas simples (notas em linha)
-    else if ((currentInstrument.tipo === 'sopro' || currentInstrument.tipo === 'metal' || currentInstrument.tipo === 'voz') && currentInstrument.notas) {
+    else if ((currentInstrument.tipo === 'sopro' || currentInstrument.tipo === 'metal' || currentInstrument.tipo === 'voz' || currentInstrument.tipo === 'tecla') && currentInstrument.notas) {
       board.classList.add('wind-layout');
       board.style.gridTemplateColumns = '1fr '.repeat(currentInstrument.notas.length);
       board.style.gridTemplateRows = 'auto';
@@ -5300,6 +5324,9 @@
       refreshHinosVoiceButtons();
     }
     if (currentMode === 'player') {
+      if (inst.id === 'orgao') {
+        playerSelectedVoices = ['s', 'c', 't', 'b'];
+      }
       renderPlayerCatalogControls();
       loadPlayerFromCatalogSelection(false);
     }
@@ -9655,7 +9682,7 @@
       freq = FREQ_BOARD[pos] ? FREQ_BOARD[pos][s] : undefined;
     }
     // Instrumentos de sopro/metal: escolhe nota aleatória
-    else if ((currentInstrument.tipo === 'sopro' || currentInstrument.tipo === 'metal' || currentInstrument.tipo === 'voz') && currentInstrument.notas) {
+    else if ((currentInstrument.tipo === 'sopro' || currentInstrument.tipo === 'metal' || currentInstrument.tipo === 'voz' || currentInstrument.tipo === 'tecla') && currentInstrument.notas) {
       var idx = Math.floor(Math.random() * currentInstrument.notas.length);
       noteId = currentInstrument.notas[idx];
       freq = currentInstrument.freqBoard[idx] ? currentInstrument.freqBoard[idx][0] : NOTAS.find(function (n) { return n.id === noteId; }).freq;

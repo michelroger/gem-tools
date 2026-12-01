@@ -309,6 +309,40 @@
     var scoreVerseCount = detectScoreVerseCount(xmlDoc);
     /* Mapa de andamento por compasso da 1a parte para manter todas as vozes sincronizadas. */
     var firstPartTempoByMeasure = {};
+    /* Pre-varre todas as partes para sincronizar fermatas no mesmo (compasso, offset em seminimas)
+       entre S, C, T e B, evitando que uma voz segure a fermata e outra passe direto. */
+    var fermataMap = {};
+    parts.forEach(function (fPart) {
+      var fDiv = 1;
+      var fMeasures = fPart.querySelectorAll('measure');
+      fMeasures.forEach(function (fm, fmIdx) {
+        var fdNode = fm.querySelector('attributes divisions');
+        if (fdNode && fdNode.textContent) {
+          var fdVal = parseFloat(fdNode.textContent);
+          if (isFinite(fdVal) && fdVal > 0) fDiv = fdVal;
+        }
+        var fTick = 0;
+        var fLastTick = 0;
+        fm.querySelectorAll('note').forEach(function (fn) {
+          if (fn.querySelector('grace')) return;
+          var fvNode = fn.querySelector('voice');
+          var fv = fvNode && fvNode.textContent ? fvNode.textContent.trim() : '1';
+          if (fv !== '1') return;
+          var fChord = !!fn.querySelector('chord');
+          var fStartTick = fChord ? fLastTick : fTick;
+          if (fn.querySelector('notations fermata, fermata')) {
+            var qKey = fmIdx + ':' + Math.round((fStartTick / fDiv) * 1000);
+            fermataMap[qKey] = true;
+          }
+          if (!fChord) {
+            var fDurNode = fn.querySelector('duration');
+            var fDur = fDurNode ? (parseFloat(fDurNode.textContent || '0') || 0) : 0;
+            fLastTick = fTick;
+            fTick += fDur;
+          }
+        });
+      });
+    });
 
     parts.forEach(function (part, partIndex) {
       var detectedVoiceChar = detectPartVoiceChar(part, xmlDoc, partIndex, parts.length);
@@ -392,6 +426,8 @@
         }
 
         var notes = measure.querySelectorAll('note');
+        var measureTickOffset = 0;
+        var lastMeasureTickOffset = 0;
         notes.forEach(function (noteNode) {
           if (noteNode.querySelector('grace')) return;
 
@@ -399,18 +435,26 @@
           var voiceNum = voiceNode && voiceNode.textContent ? voiceNode.textContent.trim() : '1';
           if (voiceNum !== '1') return;
 
+          var isChord = !!noteNode.querySelector('chord');
+          var noteStartTick = isChord ? lastMeasureTickOffset : measureTickOffset;
+
           var durationNode = noteNode.querySelector('duration');
           var durationDiv = durationNode ? parseFloat(durationNode.textContent || '0') : 0;
           if (!isFinite(durationDiv) || durationDiv <= 0) durationDiv = 0;
           var durSec = Math.max(0.06, (durationDiv / divisions) * (60 / tempo));
 
-          // Se a nota possui uma fermata, prolonga sua duração em 2.0x (dobra)
-          var hasFermata = !!noteNode.querySelector('notations fermata');
+          // Se a nota (ou qualquer voz sincronizada nesse tempo) possui fermata, prolonga 2.2x
+          var fermataKey = measureIdx + ':' + Math.round((noteStartTick / divisions) * 1000);
+          var hasFermata = !!noteNode.querySelector('notations fermata, fermata') || !!fermataMap[fermataKey];
           if (hasFermata) {
-            durSec = durSec * 2.0;
+            durSec = durSec * 2.2;
           }
 
-          var isChord = !!noteNode.querySelector('chord');
+          if (!isChord) {
+            lastMeasureTickOffset = measureTickOffset;
+            measureTickOffset += durationDiv;
+          }
+
           var isRest = !!noteNode.querySelector('rest');
           var startSec = isChord ? lastStartSec : timelineSec;
 

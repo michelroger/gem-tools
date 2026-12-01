@@ -59,7 +59,8 @@
     trompete:   { isString: false, chromatic: 2,  diatonic: 1,  fifthsDelta: 2, preferredClef: { sign: 'G', line: 2 }, applyClefVoices: ['s', 'c'] },
     saxofone:   { isString: false, chromatic: 9,  diatonic: 5,  fifthsDelta: 3, preferredClef: { sign: 'G', line: 2 }, applyClefVoices: ['s', 'c', 't'] },
     trombone:   { isString: false, chromatic: 0,  diatonic: 0,  fifthsDelta: 0, preferredClef: { sign: 'F', line: 4 }, applyClefVoices: ['t', 'b'] },
-    tuba:       { isString: false, chromatic: 0,  diatonic: 0,  fifthsDelta: 0, preferredClef: { sign: 'F', line: 4 }, applyClefVoices: ['t', 'b'] }
+    tuba:       { isString: false, chromatic: 0,  diatonic: 0,  fifthsDelta: 0, preferredClef: { sign: 'F', line: 4 }, applyClefVoices: ['t', 'b'] },
+    orgao:      { isString: false, chromatic: 0,  diatonic: 0,  fifthsDelta: 0, preferredClef: null,                   applyClefVoices: [] }
   };
 
   var VOICE_META = {
@@ -310,6 +311,22 @@
       if (vTag) vTag.textContent = '1';
       var stemTag = clone.querySelector('stem');
       if (stemTag && stemTag.parentNode) stemTag.parentNode.removeChild(stemTag);
+
+      /* Preserva <fermata> se ela estava anexada em qualquer nota do acorde (ex: nota base) */
+      if (!clone.querySelector('fermata')) {
+        for (var fg = 0; fg < group.length; fg++) {
+          var srcFerm = group[fg].querySelector('fermata');
+          if (srcFerm) {
+            var cloneNot = clone.querySelector('notations');
+            if (!cloneNot) {
+              cloneNot = doc.createElement('notations');
+              clone.appendChild(cloneNot);
+            }
+            cloneNot.appendChild(srcFerm.cloneNode(true));
+            break;
+          }
+        }
+      }
 
       /* Limpa lyrics existentes no clone e recoloca apenas se keepLyrics=true */
       Array.prototype.slice.call(clone.querySelectorAll('lyric')).forEach(function (ly) {
