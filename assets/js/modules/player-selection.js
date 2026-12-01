@@ -32,6 +32,10 @@
   }
 
   function getAvailableVoices(item, instrumentId) {
+    var hasComplete = !!(item && item.arquivoCompleto);
+    if (hasComplete) {
+      return ['s', 'c', 't', 'b'];
+    }
     var files = getInstrumentFiles(item, instrumentId);
     if (!files) return [];
     return ['s', 'c', 't', 'b'].filter(function (v) { return !!files[v]; });
@@ -57,13 +61,34 @@
     return selected.length ? selected : ['s'];
   }
 
-  function buildVoicePaths(files, selectedVoices) {
+  function buildVoicePaths(files, selectedVoices, item, instrumentId) {
     var selected = Array.isArray(selectedVoices) ? selectedVoices : [];
     var seen = {};
+    var completeRaw = (item && item.arquivoCompleto) ? String(item.arquivoCompleto) : '';
+    var completePath = completeRaw ? ('./' + completeRaw.replace(/^\.\//, '').replace(/^\/+/, '')) : '';
+    var instParam = instrumentId ? encodeURIComponent(String(instrumentId).toLowerCase()) : '';
+    var titleText = '';
+    if (item) {
+      var numStr = item.numero != null ? String(item.numero).trim() : '';
+      var titStr = item.titulo ? String(item.titulo).trim() : '';
+      titleText = (numStr && titStr) ? (numStr + ' ' + titStr) : (titStr || numStr);
+    }
+    var titleParam = titleText ? ('&title=' + encodeURIComponent(titleText)) : '';
+
     return selected.map(function (voice) {
-      var raw = files && files[voice] ? String(files[voice]) : '';
-      if (!raw) return '';
-      return './' + raw.replace(/^\.\//, '').replace(/^\/+/, '');
+      var v = String(voice || '').toLowerCase();
+      var raw = files && files[v] ? String(files[v]) : '';
+      var manualPath = raw ? ('./' + raw.replace(/^\.\//, '').replace(/^\/+/, '')) : '';
+      var completeVoicePath = completePath
+        ? (completePath + '#voice=' + encodeURIComponent(v) + (instParam ? '&inst=' + instParam : '') + titleParam)
+        : '';
+
+      /* Quando o hino possui arquivoCompleto (480 hinos com texto, 4 vozes, Coro e Final),
+         prioriza ele para garantir letra, voltas de estrofes e sincronismo perfeito entre S/C/T/B. */
+      if (completeVoicePath && manualPath) {
+        return completeVoicePath + '|fallback=' + manualPath;
+      }
+      return completeVoicePath || manualPath;
     }).filter(function (p) {
       if (!p || seen[p]) return false;
       seen[p] = true;

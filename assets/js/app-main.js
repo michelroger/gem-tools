@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.8.8';
+  const APP_VERSION = '2.9.0';
   const APP_VERSION_LABEL = 'Beta';
   const THEME_STORAGE_KEY = 'orquestra-theme';
   /** MusicXML servido junto ao index (GitHub Pages ou servidor local). */
@@ -485,6 +485,11 @@
   var playerColorizedNotes = false;
   var playerNoteNameLabels = false;
   var playerShowFingering = false;
+  var playerShowBowing = true;
+  var playerShowLyrics = false;
+  var playerActiveVerseIndex = 0;
+  var playerLastHighlightedLyricEl = null;
+  var playerLastHighlightedLyricStyle = null;
   var playerLiveListenEnabled = false;
   var playerMutePlaybackEnabled = false;
   var playerShowMeasureNumbers = false;
@@ -575,7 +580,8 @@
       try {
         osmd.setOptions({
           drawMeasureNumbers: !!playerShowMeasureNumbers,
-          drawFingerings: !!playerShowFingering
+          drawFingerings: !!playerShowFingering,
+          drawLyrics: !!playerShowLyrics
         });
       } catch (eOsmdOpt) { }
       try {
@@ -584,13 +590,30 @@
           er.RehearsalMarkYOffset = PLAYER_OSMD_REHEARSAL_MARK_Y_OFFSET;
           /* Com retornela o cursor segue o tempo visual (nossa ordem), nao as voltas do OSMD. */
           er.CursorIgnoreRepetitions = true;
+          er.NewSystemAtXMLNewSystemAttribute = false;
+          er.NewPageAtXMLNewPageAttribute = false;
 
-          // Estica o pentagrama de acordo com o tempo das notas
-          er.VoiceSpacingMultiplierVexflow = 2.0;
-          er.VoiceSpacingMultiplier = 2.0;
-          er.VoiceSpacingAddendVexflow = 6.0;
-          er.VoiceSpacingAddend = 6.0;
-          er.MinNoteDistance = 4.0;
+          if (playerShowLyrics) {
+            /* Layout compacto estilo Hinario 5 real: varios compassos por linha e silabas unidas */
+            er.VoiceSpacingMultiplierVexflow = 0.85;
+            er.VoiceSpacingMultiplier = 0.85;
+            er.VoiceSpacingAddendVexflow = 1.6;
+            er.VoiceSpacingAddend = 1.6;
+            er.MinNoteDistance = 1.4;
+            er.LyricsAlignmentStandard = 1;
+            er.LyricsYMarginToBottomOfLine = 0.2;
+            er.LyricsAllowedMaxWidth = 1.8;
+            er.VerseNumberSpacing = 0.4;
+            er.MinimumDistanceBetweenSystems = 4.5;
+            er.StretchLastSystemLine = false;
+          } else {
+            // Estica o pentagrama de acordo com o tempo das notas (sem letra)
+            er.VoiceSpacingMultiplierVexflow = 2.0;
+            er.VoiceSpacingMultiplier = 2.0;
+            er.VoiceSpacingAddendVexflow = 6.0;
+            er.VoiceSpacingAddend = 6.0;
+            er.MinNoteDistance = 4.0;
+          }
         }
       } catch (eR) { }
     },
@@ -6689,8 +6712,185 @@
         playerOsmd.cursor.next();
         playerPlayback.osmdSyncedSteps = targetOsmdSteps;
       }
+      syncPlayerActiveLyricHighlight();
     } catch (eSync) {
       playerPlayback.osmdSyncedSteps = null;
+    }
+  }
+
+  function clearPlayerActiveLyricHighlight() {
+    if (playerLastHighlightedLyricEl) {
+      try {
+        if (playerLastHighlightedLyricStyle) {
+          if (playerLastHighlightedLyricStyle.fill) playerLastHighlightedLyricEl.style.fill = playerLastHighlightedLyricStyle.fill;
+          else playerLastHighlightedLyricEl.style.removeProperty('fill');
+          if (playerLastHighlightedLyricStyle.fontWeight) playerLastHighlightedLyricEl.style.fontWeight = playerLastHighlightedLyricStyle.fontWeight;
+          else playerLastHighlightedLyricEl.style.removeProperty('font-weight');
+        }
+      } catch (eClrLy) { }
+      playerLastHighlightedLyricEl = null;
+      playerLastHighlightedLyricStyle = null;
+    }
+    var band = document.getElementById('playerLyricLineHighlight');
+    if (band) band.style.display = 'none';
+  }
+
+  function collectLyricLinesBelowRect(container, topMin, topMax) {
+    var svgs = container.querySelectorAll('svg');
+    var items = [];
+    for (var s = 0; s < svgs.length; s++) {
+      var texts = svgs[s].querySelectorAll('text');
+      for (var t = 0; t < texts.length; t++) {
+        var el = texts[t];
+        var txt = String(el.textContent || '').trim();
+        if (!txt) continue;
+        /* Ignora numeros puros isolados de dedilhado/compasso (ex: "0", "1", "2", "3", "4") e simbolos de tempo */
+        if (/^[0-9]+$/.test(txt) || /^[=*()]+$/.test(txt)) continue;
+        var r = el.getBoundingClientRect();
+        if (!r || r.width <= 0 || r.height <= 0 || r.height > 26) continue;
+        if (r.top < topMin || r.top > topMax) continue;
+        items.push({ el: el, txt: txt, rect: r });
+      }
+    }
+    if (!items.length) return [];
+    items.sort(function (a, b) { return a.rect.top - b.rect.top; });
+
+    /* Agrupa em linhas horizontais (estrofes 1, 2, 3, 4...) com tolerancia vertical */
+    var lines = [];
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var placed = false;
+      for (var l = 0; l < lines.length; l++) {
+        if (Math.abs(it.rect.top - lines[l].avgTop) <= 10) {
+          lines[l].items.push(it);
+          lines[l].avgTop = (lines[l].avgTop * (lines[l].items.length - 1) + it.rect.top) / lines[l].items.length;
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) {
+        lines.push({ avgTop: it.rect.top, items: [it] });
+      }
+    }
+    lines.sort(function (a, b) { return a.avgTop - b.avgTop; });
+    return lines;
+  }
+
+  function ensurePlayerLyricBandElement(container) {
+    var band = document.getElementById('playerLyricLineHighlight');
+    if (!band) {
+      band = document.createElement('div');
+      band.id = 'playerLyricLineHighlight';
+      band.style.position = 'absolute';
+      band.style.pointerEvents = 'none';
+      band.style.background = 'rgba(255, 224, 102, 0.34)';
+      band.style.borderRadius = '6px';
+      band.style.zIndex = '0';
+      band.style.transition = 'top 0.12s ease, left 0.12s ease, width 0.12s ease';
+      band.style.display = 'none';
+      if (getComputedStyle(container).position === 'static') {
+        container.style.position = 'relative';
+      }
+      container.insertBefore(band, container.firstChild);
+    }
+    return band;
+  }
+
+  function syncPlayerActiveLyricHighlight() {
+    if (!playerShowLyrics || !playerOsmd || !playerOsmd.cursor || !playerOsmd.cursor.cursorElement) {
+      clearPlayerActiveLyricHighlight();
+      return;
+    }
+    var container = document.getElementById('playerOsmdContainer');
+    if (!container) return;
+
+    var cursorEl = playerOsmd.cursor.cursorElement;
+    var cursorRect = cursorEl.getBoundingClientRect();
+    if (!cursorRect || cursorRect.height <= 0) {
+      clearPlayerActiveLyricHighlight();
+      return;
+    }
+
+    var zoomScale = Number(playerZoomLevel) || 1;
+    var topMin = cursorRect.bottom - (8 * zoomScale);
+    var topMax = cursorRect.bottom + (145 * zoomScale);
+    var lines = collectLyricLinesBelowRect(container, topMin, topMax);
+    if (!lines.length) {
+      clearPlayerActiveLyricHighlight();
+      return;
+    }
+
+    /* Seleciona automaticamente a linha da estrofe conforme a volta atual (1a, 2a, 3a, 4a...).
+       No Coro (1 linha de letra), cai automaticamente na unica linha disponivel. */
+    var autoVerseIdx = playerActiveVerseIndex;
+    if (playerScoreHasExpandedRepeats()) {
+      var curSeg = findPlaybackRepeatSegmentAt(playerPlayback.positionSec);
+      if (curSeg && isFinite(curSeg.passNumber) && curSeg.passNumber >= 1) {
+        autoVerseIdx = curSeg.passNumber - 1;
+      }
+    }
+    var verseIdx = Math.max(0, Math.min(autoVerseIdx, lines.length - 1));
+    var activeLine = lines[verseIdx];
+    var containerRect = container.getBoundingClientRect();
+
+    /* 1. Desenha faixa amarela suave por tras da linha da estrofe ativa */
+    var minLeft = Infinity;
+    var maxRight = -Infinity;
+    var minTop = Infinity;
+    var maxBottom = -Infinity;
+    for (var i = 0; i < activeLine.items.length; i++) {
+      var r = activeLine.items[i].rect;
+      if (r.left < minLeft) minLeft = r.left;
+      if (r.right > maxRight) maxRight = r.right;
+      if (r.top < minTop) minTop = r.top;
+      if (r.bottom > maxBottom) maxBottom = r.bottom;
+    }
+
+    var band = ensurePlayerLyricBandElement(container);
+    var padX = 8;
+    var padY = 2;
+    band.style.left = Math.max(0, (minLeft - containerRect.left + container.scrollLeft - padX)) + 'px';
+    band.style.top = Math.max(0, (minTop - containerRect.top + container.scrollTop - padY)) + 'px';
+    band.style.width = Math.max(20, (maxRight - minLeft + padX * 2)) + 'px';
+    band.style.height = Math.max(14, (maxBottom - minTop + padY * 2)) + 'px';
+    band.style.display = 'block';
+
+    /* 2. Encontra a silaba mais proxima horizontalmente do cursor e acende em vermelho/negrito */
+    var cursorCenterX = cursorRect.left + (cursorRect.width / 2);
+    var bestItem = null;
+    var bestDist = Infinity;
+    for (var j = 0; j < activeLine.items.length; j++) {
+      var cand = activeLine.items[j];
+      if (cand.txt === '-' || cand.txt === '–') continue;
+      var cx = cand.rect.left + (cand.rect.width / 2);
+      var dist = Math.abs(cx - cursorCenterX);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestItem = cand;
+      }
+    }
+
+    if (playerLastHighlightedLyricEl && (!bestItem || bestItem.el !== playerLastHighlightedLyricEl)) {
+      try {
+        if (playerLastHighlightedLyricStyle) {
+          if (playerLastHighlightedLyricStyle.fill) playerLastHighlightedLyricEl.style.fill = playerLastHighlightedLyricStyle.fill;
+          else playerLastHighlightedLyricEl.style.removeProperty('fill');
+          if (playerLastHighlightedLyricStyle.fontWeight) playerLastHighlightedLyricEl.style.fontWeight = playerLastHighlightedLyricStyle.fontWeight;
+          else playerLastHighlightedLyricEl.style.removeProperty('font-weight');
+        }
+      } catch (eRest) { }
+      playerLastHighlightedLyricEl = null;
+      playerLastHighlightedLyricStyle = null;
+    }
+
+    if (bestItem && bestDist <= (55 * zoomScale) && bestItem.el !== playerLastHighlightedLyricEl) {
+      playerLastHighlightedLyricEl = bestItem.el;
+      playerLastHighlightedLyricStyle = {
+        fill: bestItem.el.style.fill || '',
+        fontWeight: bestItem.el.style.fontWeight || ''
+      };
+      bestItem.el.style.fill = '#d32f2f';
+      bestItem.el.style.fontWeight = '700';
     }
   }
 
@@ -6744,6 +6944,10 @@
     window.UiCoreModule.setAriaPressed(noteNamesToggle, playerNoteNameLabels);
     var fingeringToggle = document.getElementById('playerFingeringToggle');
     window.UiCoreModule.setAriaPressed(fingeringToggle, playerShowFingering);
+    var bowingToggle = document.getElementById('playerBowingToggle');
+    window.UiCoreModule.setAriaPressed(bowingToggle, playerShowBowing);
+    var lyricsToggle = document.getElementById('playerLyricsToggle');
+    window.UiCoreModule.setAriaPressed(lyricsToggle, playerShowLyrics);
     var liveListenToggle = document.getElementById('playerLiveListenToggle');
     window.UiCoreModule.setAriaPressed(liveListenToggle, playerLiveListenEnabled);
     var mutePlaybackToggle = document.getElementById('playerMutePlaybackToggle');
@@ -7046,7 +7250,9 @@
   function buildPlayerDisplayMusicXml(xmlText) {
     return window.PlayerMusicXmlUtils.buildDisplayMusicXml(xmlText, {
       colorizedNotes: !!playerColorizedNotes,
-      showFingering: !!playerShowFingering
+      showFingering: !!playerShowFingering,
+      showBowing: !!playerShowBowing,
+      showLyrics: !!playerShowLyrics
     });
   }
 
@@ -8077,8 +8283,9 @@
     if (!availableVoices.length) return null;
     normalizePlayerSelectedVoices(availableVoices);
     var files = getPlayerInstrumentFiles(item);
+    var instrumentId = currentInstrument && currentInstrument.id ? String(currentInstrument.id) : '';
     var paths = null;
-    paths = window.PlayerSelectionModule.buildVoicePaths(files, playerSelectedVoices || []);
+    paths = window.PlayerSelectionModule.buildVoicePaths(files, playerSelectedVoices || [], item, instrumentId);
     if (!paths.length) return null;
     return {
       item: item,
@@ -8569,6 +8776,7 @@
       playerOsmd.cursor.reset();
       var steps = osmdStepsForDisplayCursorIndex(findPlayerDisplayCursorIndexByTime(displayPos));
       for (var i = 0; i < steps; i++) playerOsmd.cursor.next();
+      syncPlayerActiveLyricHighlight();
     } catch (e) { }
   }
 
@@ -8932,6 +9140,7 @@
           if (cursorStepOk) playerPlayback.nextCursorIndex += 1;
         }
       }
+      syncPlayerActiveLyricHighlight();
     }
 
     playerPlayback.positionSec = elapsed;
@@ -11826,6 +12035,50 @@
         syncPlayerLeverUi();
         loadPlayerFromCatalogSelection(true);
         setMessage(playerShowFingering ? 'Dedilhado ligado.' : 'Dedilhado desligado.');
+      });
+    }
+    var playerBowingToggle = document.getElementById('playerBowingToggle');
+    if (playerBowingToggle) {
+      playerBowingToggle.addEventListener('click', function () {
+        playerShowBowing = !playerShowBowing;
+        syncPlayerLeverUi();
+        loadPlayerFromCatalogSelection(true);
+        setMessage(playerShowBowing ? 'Arcadas ligadas.' : 'Arcadas desligadas.');
+      });
+    }
+    var playerLyricsToggle = document.getElementById('playerLyricsToggle');
+    if (playerLyricsToggle) {
+      playerLyricsToggle.addEventListener('click', function () {
+        playerShowLyrics = !playerShowLyrics;
+        if (!playerShowLyrics) clearPlayerActiveLyricHighlight();
+        syncPlayerLeverUi();
+        loadPlayerFromCatalogSelection(true);
+        setMessage(playerShowLyrics ? 'Letra do hino ligada (clique na estrofe para escolher qual destacar).' : 'Letra do hino desligada.');
+      });
+    }
+    var osmdContainerForLyrics = document.getElementById('playerOsmdContainer');
+    if (osmdContainerForLyrics) {
+      osmdContainerForLyrics.addEventListener('click', function (ev) {
+        if (!playerShowLyrics || !ev || !ev.target) return;
+        var tgt = ev.target;
+        if (String(tgt.tagName || '').toLowerCase() !== 'text') return;
+        var r = tgt.getBoundingClientRect();
+        if (!r || r.height > 26) return;
+        var cursorEl = playerOsmd && playerOsmd.cursor ? playerOsmd.cursor.cursorElement : null;
+        if (!cursorEl) return;
+        var cr = cursorEl.getBoundingClientRect();
+        var zoomScale = Number(playerZoomLevel) || 1;
+        var lines = collectLyricLinesBelowRect(osmdContainerForLyrics, cr.bottom - (8 * zoomScale), cr.bottom + (145 * zoomScale));
+        for (var li = 0; li < lines.length; li++) {
+          for (var ii = 0; ii < lines[li].items.length; ii++) {
+            if (lines[li].items[ii].el === tgt) {
+              playerActiveVerseIndex = li;
+              syncPlayerActiveLyricHighlight();
+              setMessage('Estrofe ' + (li + 1) + ' selecionada para destaque.');
+              return;
+            }
+          }
+        }
       });
     }
     var playerLiveListenToggle = document.getElementById('playerLiveListenToggle');

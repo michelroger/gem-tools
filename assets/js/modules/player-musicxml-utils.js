@@ -8,6 +8,8 @@
     var opts = options || {};
     var colorizedNotes = !!opts.colorizedNotes;
     var showFingering = !!opts.showFingering;
+    var showBowing = opts.showBowing !== false;
+    var showLyrics = !!opts.showLyrics;
 
     if (!colorizedNotes) {
       /* Remove cores vindas do MusicXML para manter render padrao. */
@@ -16,6 +18,18 @@
     if (!showFingering) {
       /* Esconde dedilhado visual sem alterar o XML salvo em disco. */
       display = display.replace(/<fingering\b[^>]*>[\s\S]*?<\/fingering>/gi, '');
+    }
+    if (!showBowing) {
+      /* Esconde marcacoes de arcada (tirar/puxar) sem alterar o XML salvo em disco. */
+      display = display.replace(/<(?:up-bow|down-bow)\b[^>]*\/>/gi, '');
+      display = display.replace(/<(?:up-bow|down-bow)\b[^>]*>[\s\S]*?<\/(?:up-bow|down-bow)>/gi, '');
+    }
+    if (!showLyrics) {
+      /* Esconde a letra do hino quando o usuario desativa a escrita na partitura. */
+      display = display.replace(/<lyric\b[^>]*>[\s\S]*?<\/lyric>/gi, '');
+    } else {
+      /* Garante que caracteres privados SMuFL de elisao (\uE550-\uE552) nao virem quadrados */
+      display = display.replace(/[\uE550-\uE552\u203F]/g, '_');
     }
     return display;
   }
@@ -86,15 +100,88 @@
     return measureInfo.endingNumbers.indexOf(passNumber) >= 0;
   }
 
-  function buildMeasurePlaybackSegments(measures) {
+  function detectScoreVerseCount(xmlDoc) {
+    if (!xmlDoc) return 1;
+    var maxV = 1;
+    var metaFields = xmlDoc.querySelectorAll('miscellaneous-field[name="hinario-verse-count"]');
+    for (var i = 0; i < metaFields.length; i++) {
+      var n = parseInt(metaFields[i].textContent, 10);
+      if (isFinite(n) && n > maxV && n <= 12) maxV = n;
+    }
+    var lyrics = xmlDoc.querySelectorAll('lyric[number]');
+    for (var j = 0; j < lyrics.length; j++) {
+      var ln = parseInt(lyrics[j].getAttribute('number'), 10);
+      if (isFinite(ln) && ln > maxV && ln <= 12) maxV = ln;
+    }
+    return maxV;
+  }
+
+  function normalizeHinarioEndings(measures) {
+    /* Nos hinos com Final do Hinario 5 CCB (ex: 102, 105), o MuseScore grava a casa "1., 2."
+       apenas como ending number="2" (sem o "1"). Se nenhuma casa menciona o 1, expandimos
+       a primeira casa [N] para [1..N] para que a 1a volta nao pule o compasso da casa 1/2. */
+    var hasPassOneEnding = false;
+    var firstEndingIdx = -1;
+    for (var i = 0; i < measures.length; i++) {
+      var nums = measures[i].endingNumbers || [];
+      if (nums.length) {
+        if (firstEndingIdx < 0) firstEndingIdx = i;
+        if (nums.indexOf(1) >= 0) hasPassOneEnding = true;
+      }
+    }
+    if (!hasPassOneEnding && firstEndingIdx >= 0) {
+      var firstNums = measures[firstEndingIdx].endingNumbers;
+      var maxFirst = Math.max.apply(null, firstNums);
+      if (isFinite(maxFirst) && maxFirst >= 2 && maxFirst <= 6) {
+        var expanded = [];
+        for (var p = 1; p <= maxFirst; p++) expanded.push(p);
+        for (var k = firstEndingIdx; k < measures.length; k++) {
+          var en = measures[k].endingNumbers || [];
+          if (!en.length || Math.max.apply(null, en) !== maxFirst) break;
+          measures[k].endingNumbers = expanded.slice();
+        }
+      }
+    }
+  }
+
+  function buildMeasurePlaybackSegments(measures, verseCount) {
     if (!measures || !measures.length) return null;
+    var totalVerses = (isFinite(verseCount) && verseCount >= 2) ? Math.floor(verseCount) : 1;
     var hasRepeatStructure = false;
     measures.forEach(function (m) {
       if (m.hasForwardRepeat || m.backwardRepeatTimes || (m.endingNumbers && m.endingNumbers.length)) {
         hasRepeatStructure = true;
       }
     });
-    if (!hasRepeatStructure) return null;
+
+    /* Caso A: hino com multiplas estrofes (2, 3, 4...) sem retornelo explicito ->
+       repete o hino completo (Estrofe + Coro) uma vez por estrofe. */
+    if (!hasRepeatStructure) {
+      if (totalVerses < 2) return null;
+      var verseSegments = [];
+      var vPlaybackSec = 0;
+      for (var pass = 1; pass <= totalVerses; pass++) {
+        for (var mi = 0; mi < measures.length; mi++) {
+          var vm = measures[mi];
+          if (vm.durationSec > 0) {
+            verseSegments.push({
+              measureIndex: mi,
+              passNumber: pass,
+              playbackStart: vPlaybackSec,
+              playbackEnd: vPlaybackSec + vm.durationSec,
+              displayStart: vm.startSec,
+              displayEnd: vm.endSec,
+              xmlMeasureNum: vm.xmlMeasureNum
+            });
+            vPlaybackSec += vm.durationSec;
+          }
+        }
+      }
+      return verseSegments.length ? verseSegments : null;
+    }
+
+    /* Caso B: hino com retornelo / casas / Final (ex: 37 hinos do Hinario 5 CCB) */
+    normalizeHinarioEndings(measures);
 
     var segments = [];
     var playbackSec = 0;
@@ -133,7 +220,8 @@
         var totalPasses = Math.max(
           2,
           m.backwardRepeatTimes,
-          maxEndingNumberInRange(measures, repeatStartIdx, i)
+          maxEndingNumberInRange(measures, repeatStartIdx, i),
+          totalVerses
         );
         if (passNumber < totalPasses) {
           passNumber += 1;
@@ -218,11 +306,14 @@
     var scoreBaselineMarkingBeatUnit = 'quarter';
     var scoreBeatsPerMeasure = 4;
     var scoreBeatType = 4;
+    var scoreVerseCount = detectScoreVerseCount(xmlDoc);
+    /* Mapa de andamento por compasso da 1a parte para manter todas as vozes sincronizadas. */
+    var firstPartTempoByMeasure = {};
 
     parts.forEach(function (part, partIndex) {
       var detectedVoiceChar = detectPartVoiceChar(part, xmlDoc, partIndex, parts.length);
       var timelineSec = 0;
-      var tempo = 60;
+      var tempo = (partIndex > 0 && isFinite(firstPartTempoByMeasure[0])) ? firstPartTempoByMeasure[0] : 60;
       var divisions = 1;
       var beatsPerMeasure = 4;
       var beatType = 4;
@@ -254,6 +345,12 @@
         var tempoFromMetro = window.MetronomeUtils.fromMusicXmlElement(metroEl);
         if (tempoFromSound != null) tempo = tempoFromSound;
         else if (tempoFromMetro != null) tempo = tempoFromMetro;
+        else if (partIndex > 0 && isFinite(firstPartTempoByMeasure[measureIdx])) {
+          tempo = firstPartTempoByMeasure[measureIdx];
+        }
+        if (partIndex === 0) {
+          firstPartTempoByMeasure[measureIdx] = tempo;
+        }
         if (partIndex === 0 && scoreBaselineMarkingBpm == null) {
           if (tempoFromSound != null && isFinite(tempoFromSound) && tempoFromSound > 0) {
             scoreBaselineMarkingBpm = tempoFromSound;
@@ -443,7 +540,7 @@
         });
       });
 
-      var playbackSegments = buildMeasurePlaybackSegments(measureInfos);
+      var playbackSegments = buildMeasurePlaybackSegments(measureInfos, scoreVerseCount);
       if (playbackSegments && playbackSegments.length) {
         if (partIndex === 0) repeatMap = playbackSegments;
         playbackSegments.forEach(function (seg) {

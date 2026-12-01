@@ -1,5 +1,5 @@
 /* PWA service worker (simples) */
-const CACHE_VERSION = 'v2.8.8';
+const CACHE_VERSION = 'v2.9.0';
 const CACHE_NAME = 'gem-tools-' + CACHE_VERSION;
 
 // Arquivos que fazem sentido precachear (single-file app).
@@ -11,6 +11,7 @@ const PRECACHE_URLS = [
   './xml/catalog.json',
   './assets/css/app.css',
   './assets/js/app-main.js',
+  './assets/js/modules/player-hinario-adapter.js',
   './assets/js/modules/msa-data.js',
   './assets/js/modules/msa-leitura.js',
   './assets/js/modules/firebase-config.js',
