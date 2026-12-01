@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.9.0';
+  const APP_VERSION = '2.9.1';
   const APP_VERSION_LABEL = 'Beta';
   const THEME_STORAGE_KEY = 'orquestra-theme';
   /** MusicXML servido junto ao index (GitHub Pages ou servidor local). */
@@ -8619,10 +8619,11 @@
     );
     var maxY = Math.max(0, docHeight - viewportHeight);
     var nextY = Math.max(0, Math.min(maxY, currentY + deltaY));
-    if (nextY >= maxY - 4) playerAutoScrollReachedEnd = true;
-    playerAutoScrollProgrammaticUntil = Date.now() + 280;
+    if (Math.abs(nextY - currentY) <= 4) return;
+    playerAutoScrollProgrammaticUntil = Date.now() + 360;
+    var scrollBehavior = (nextY < currentY - 120) ? 'smooth' : 'auto';
     try {
-      window.scrollTo({ top: nextY, behavior: 'auto' });
+      window.scrollTo({ top: nextY, behavior: scrollBehavior });
     } catch (e) {
       window.scrollTo(0, nextY);
     }
@@ -8631,22 +8632,6 @@
   function autoScrollPlayerFollowingCursor(musicSec) {
     if (!playerAutoScrollEnabled || currentMode !== 'player') return;
     if (Date.now() < playerAutoScrollUserPausedUntil) return;
-    if (playerAutoScrollReachedEnd) return;
-    if (playerScoreData && playerScoreData.totalDurationSec && musicSec >= (playerScoreData.totalDurationSec - 0.15)) {
-      playerAutoScrollReachedEnd = true;
-      return;
-    }
-    var docHeight = Math.max(
-      document.body.scrollHeight,
-      document.documentElement.scrollHeight,
-      document.body.offsetHeight,
-      document.documentElement.offsetHeight
-    );
-    var viewportBottom = (window.scrollY || 0) + (window.innerHeight || 0);
-    if (viewportBottom >= docHeight - 6) {
-      playerAutoScrollReachedEnd = true;
-      return;
-    }
     var nowTs = performance.now();
     if (nowTs - playerAutoScrollLastTs < 120) return;
     playerAutoScrollLastTs = nowTs;
@@ -8683,17 +8668,15 @@
         return;
       }
 
-      // Vertical: segue o marcador verde.
-      // Sempre que o marcador descer no documento, recentraliza no viewport.
-      var prevLeftInHost = playerAutoScrollLastCursorLeftInHost;
+      // Vertical: segue o marcador verde tanto descendo quanto subindo (volta de estrofe, ritornelo ou loop).
       var prevTopDoc = playerAutoScrollLastCursorTopDoc;
-      var movedDown = (prevTopDoc != null) && ((curTopDoc - prevTopDoc) > 3);
+      var movedVertically = (prevTopDoc != null) && (Math.abs(curTopDoc - prevTopDoc) > 10);
+      var cursorOutOfView = (curRect.top < 40) || (curRect.bottom > viewport.height - 40);
 
       playerAutoScrollLastCursorLeftInHost = curLeftInHost;
       playerAutoScrollLastCursorTopDoc = curTopDoc;
 
-      if (movedDown) {
-        // Ajuste direto quando desce: marcador sempre no centro visível real.
+      if (movedVertically || cursorOutOfView) {
         scrollPlayerCursorToViewportCenter(curRect, viewport.height);
       }
       return;
