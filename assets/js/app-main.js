@@ -497,6 +497,8 @@
   var playerSelectedItemId = null;
   var playerSelectedHinoNumero = null;
   var playerSelectedVoices = ['s'];
+  var playerLastLoadedItemKey = '';
+  var playerPendingSeamlessResume = null;
   var playerCurrentScorePath = '';
   var playerPlayToken = 0;
   var playerPrepToken = 0;
@@ -685,7 +687,31 @@
       playerOsmdLoading = false;
       setMessage('Player: erro ao criar o visualizador.');
     },
-    getHost: function () { return document.getElementById('playerOsmdContainer'); }
+    getHost: function () { return document.getElementById('playerOsmdContainer'); },
+    onScoreLoadedRestorePlayback: function (parsed, titleLabel) {
+      var pending = playerPendingSeamlessResume;
+      playerPendingSeamlessResume = null;
+      if (!pending || !parsed) return false;
+      var total = parsed.totalDurationSec || 0;
+      var pos = Math.max(0, Math.min(Math.max(0, total - 0.05), pending.positionSec || 0));
+      playerPlayback.positionSec = pos;
+      playerPlayback.nextEventIndex = findPlayerEventIndexByTime(pos);
+      playerPlayback.nextCursorIndex = Math.max(1, findPlayerCursorIndexByTime(pos));
+      playerPlayback.nextBeatIndex = findPlayerBeatIndexByTime(pos);
+      playerPlayback.nextVisualBeatIndex = findPlayerBeatIndexByTime(pos);
+      playerPlayback.lastPlaybackElapsed = null;
+      playerPlayback.lastDisplayElapsed = null;
+      playerPlayback.osmdSyncedSteps = null;
+      playerPlayback.lastPlaybackRepeatSegment = null;
+      resetPlayerCursorToCurrentPosition(pos);
+      updatePlayerUiNow(pos);
+      if (pending.shouldResume) {
+        startPlayerPlayback(true);
+      } else {
+        setMessage((titleLabel || 'Partitura') + ' atualizada.');
+      }
+      return true;
+    }
   };
 
   // ========== METRÔNOMO ==========
@@ -9461,9 +9487,9 @@
     });
   }
 
-  function startPlayerPlayback() {
+  function startPlayerPlayback(skipPreparation) {
     // Registra métrica de reprodução do item
-    if (typeof window.FirebaseSync !== 'undefined' && window.FirebaseSync.isActive()) {
+    if (!skipPreparation && typeof window.FirebaseSync !== 'undefined' && window.FirebaseSync.isActive()) {
       var activeItemId = playerSelectedItemId || playerSelectedHinoNumero;
       if (activeItemId) {
         window.FirebaseSync.logItemPlay(activeItemId, playerSelectedCollectionId);
@@ -9487,6 +9513,10 @@
       if (playerPlayToken !== token) return;
       if (!playerScoreData) return;
       clearPlayerPreparation();
+      if (skipPreparation) {
+        beginPlayerPlaybackNow(ctx, instrument || null, false);
+        return;
+      }
       playerPrepToken = token;
       var prepBeatSec = getPlayerPreparationBeatSec();
       var prepTotal = 4;
@@ -9552,10 +9582,37 @@
   function loadPlayerFromCatalogSelection(forceReload) {
     var resolved = resolvePlayerCurrentSelection();
     if (!resolved) {
+      playerLastLoadedItemKey = '';
+      playerPendingSeamlessResume = null;
       syncPlayerHeaderTitle(null, 's');
       loadPlayerMusicXml(PLAYER_SCORE_URL, 'Partitura padrão', !!forceReload);
       return;
     }
+    var itemKey = String(playerSelectedCollectionId || '') + ':' + String(resolved.item ? resolved.item.numero : '');
+    if (forceReload && itemKey && itemKey === playerLastLoadedItemKey) {
+      var curPos = playerPlayback.positionSec || 0;
+      if (playerPlayback.isPlaying) {
+        try {
+          var ctxPos = getAudioContext();
+          if (ctxPos) {
+            var ratePos = Math.max(0.4, playerPlaybackRate || 1);
+            curPos = Math.max(0, (ctxPos.currentTime - playerPlayback.startedAtCtx) * ratePos);
+          }
+        } catch (ePos) { }
+      }
+      if (playerPlayback.isPlaying || curPos > 0.05) {
+        playerPendingSeamlessResume = {
+          shouldResume: !!playerPlayback.isPlaying,
+          positionSec: curPos,
+          itemKey: itemKey
+        };
+      } else {
+        playerPendingSeamlessResume = null;
+      }
+    } else {
+      playerPendingSeamlessResume = null;
+    }
+    playerLastLoadedItemKey = itemKey;
     renderPlayerCatalogControls();
     var label = String(resolved.item.numero) + ' · ' + (resolved.item.titulo || 'Sem título') + ' · ' + playerVoiceLabel(resolved.voices);
     loadPlayerMusicXml(resolved.paths && resolved.paths.length ? resolved.paths : resolved.path, label, !!forceReload);

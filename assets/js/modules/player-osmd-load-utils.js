@@ -105,13 +105,18 @@
     }
     io.assignPlayerOsmd(osmd);
     io.assignPlayerScoreData(parsed);
-    var pb = io.getPlayerPlayback();
-    pb.positionSec = 0;
-    pb.nextEventIndex = 0;
-    pb.nextCursorIndex = 0;
-    io.resetPlayerCursorToCurrentPosition();
-    io.updatePlayerUiNow(0);
-    io.setMessage((titleLabel || 'Partitura') + ' carregada. Use Play para iniciar.');
+    var restored = (typeof io.onScoreLoadedRestorePlayback === 'function')
+      ? !!io.onScoreLoadedRestorePlayback(parsed, titleLabel)
+      : false;
+    if (!restored) {
+      var pb = io.getPlayerPlayback();
+      pb.positionSec = 0;
+      pb.nextEventIndex = 0;
+      pb.nextCursorIndex = 0;
+      io.resetPlayerCursorToCurrentPosition();
+      io.updatePlayerUiNow(0);
+      io.setMessage((titleLabel || 'Partitura') + ' carregada. Use Play para iniciar.');
+    }
     requestAnimationFrame(function () {
       io.resizePlayerOsmdIfActive();
       io.buildPlayerNoteAnchorsFromDom();

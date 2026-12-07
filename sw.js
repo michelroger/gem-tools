@@ -6,8 +6,8 @@
  *  - gem-content-v1     : partituras (xml), soundfonts, PDFs e audios baixados sob demanda.
  *                         NAO e apagado nas atualizacoes (o aluno nao perde o que ja baixou).
  */
-importScripts('./assets/js/version.js?v=2.11.12');
-importScripts('./assets/js/precache-list.js?v=2.11.12');
+importScripts('./assets/js/version.js?v=2.11.13');
+importScripts('./assets/js/precache-list.js?v=2.11.13');
 
 const APP_VERSION = self.GEM_APP_VERSION || '0.0.0';
 const APP_CACHE = 'gem-app-v' + APP_VERSION;

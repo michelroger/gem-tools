@@ -19,7 +19,8 @@
       resetPlayerCursorToCurrentPosition: a.resetPlayerCursorToCurrentPosition,
       resizePlayerOsmdIfActive: a.resizePlayerOsmdIfActive,
       buildPlayerNoteAnchorsFromDom: a.buildPlayerNoteAnchorsFromDom,
-      getPlayerPlayback: a.getPlayerPlayback
+      getPlayerPlayback: a.getPlayerPlayback,
+      onScoreLoadedRestorePlayback: a.onScoreLoadedRestorePlayback
     };
   }
 
