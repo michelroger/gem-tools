@@ -453,7 +453,7 @@
           var fermataKey = measureIdx + ':' + Math.round((noteStartTick / divisions) * 1000);
           var hasFermata = !!noteNode.querySelector('notations fermata, fermata') || !!fermataMap[fermataKey];
           if (hasFermata) {
-            var fermExtraSec = Math.min(2.2, Math.max(0.9, durSec * 0.65));
+            var fermExtraSec = Math.min(1.15, Math.max(0.45, durSec * 0.35));
             durSec = durSec + fermExtraSec;
           }
 

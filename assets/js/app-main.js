@@ -9233,7 +9233,7 @@
           var fermSlice = (event.fermataDurationSec && event.fermataDurationSec > 0)
             ? Math.min(dur, (event.fermataDurationSec * 0.94) / rate)
             : dur;
-          var fadeDur = Math.max(0.75, Math.min(2.6, Math.min(dur * 0.72, fermSlice * 0.68)));
+          var fadeDur = Math.max(0.55, Math.min(1.8, Math.min(dur * 0.68, fermSlice * 0.65)));
           var holdDur = Math.max(0.18, dur - fadeDur);
           var fadeStart = startAtCtx + holdDur;
           var fadeMid = fadeStart + fadeDur * 0.60;

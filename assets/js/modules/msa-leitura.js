@@ -699,8 +699,8 @@
 
         var hasFermata = !!noteNode.querySelector('fermata');
         if (hasFermata && !isRest) {
-          // Sustentação da fermata no MSA (tempo extra de prolongamento sonoro)
-          durSec += (beatSec * 1.5);
+          // Sustentação da fermata no MSA (prolongamento musical equilibrado)
+          durSec += (beatSec * 0.9);
         }
 
         var noteName = STEP_TO_NOTE[step] || 'Dó';
