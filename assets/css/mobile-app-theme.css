@@ -2664,3 +2664,18 @@ body.gem-screen-locked {
   color: #a7f3d0;
   border-color: rgba(167, 243, 208, 0.28);
 }
+
+/* Grade de 3 opções no Timbre da Voz Humana (Feminina / Masculina / Desligada) */
+#msaVoiceGenderSection .msa-voice-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 0.45rem !important;
+}
+
+#msaVoiceGenderSection .msa-voice-btn {
+  padding: 0.55rem 0.35rem !important;
+  font-size: 0.8rem !important;
+  gap: 0.25rem !important;
+  justify-content: center;
+  white-space: nowrap;
+}

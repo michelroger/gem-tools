@@ -467,7 +467,7 @@
   };
 
   function setVoiceGender(gender) {
-    state.generoVoz = (gender === 'masc') ? 'masc' : 'fem';
+    state.generoVoz = (gender === 'masc' || gender === 'off') ? gender : 'fem';
     try {
       localStorage.setItem('msa_voice_gender', state.generoVoz);
     } catch (e) {}
@@ -476,13 +476,16 @@
     var btnMasc = document.getElementById('btnMsaVoiceMasc');
     if (btnFem && btnMasc) {
       var isFem = state.generoVoz === 'fem';
+      var isMasc = state.generoVoz === 'masc';
       btnFem.classList.toggle('du-btn-primary', isFem);
       btnFem.classList.toggle('du-btn-ghost', !isFem);
-      btnMasc.classList.toggle('du-btn-primary', !isFem);
-      btnMasc.classList.toggle('du-btn-ghost', isFem);
+      btnMasc.classList.toggle('du-btn-primary', isMasc);
+      btnMasc.classList.toggle('du-btn-ghost', !isMasc);
     }
 
-    loadVoiceSamples(state.generoVoz, true);
+    if (state.generoVoz !== 'off') {
+      loadVoiceSamples(state.generoVoz, true);
+    }
   }
 
   function loadVoiceSamples(gender, force) {
@@ -1217,6 +1220,7 @@
     }
 
     var g = state.generoVoz || 'fem';
+    if (g === 'off') return;
     var bank = voiceBanks[g] || voiceBanks.fem;
     var dur = ev.durationSec;
 
@@ -3943,6 +3947,13 @@
         btnMasc.classList.toggle('du-btn-primary', isMasc);
         btnMasc.classList.toggle('du-btn-ghost', !isMasc);
       }
+      var btnOff = document.getElementById('btnMsaVoiceOffModal');
+      if (btnOff) {
+        var isOff = state.generoVoz === 'off';
+        btnOff.classList.toggle('active', isOff);
+        btnOff.classList.toggle('du-btn-primary', isOff);
+        btnOff.classList.toggle('du-btn-ghost', !isOff);
+      }
       if (chkLeft) chkLeft.checked = !!state.maoEsquerda;
       if (chkClick) chkClick.checked = !!state.somMetronomoAtivo;
       var chkNoteName = document.getElementById('chkMsaShowNoteNameModal');
@@ -3998,16 +4009,22 @@
     var btnVFem = document.getElementById('btnMsaVoiceFemModal');
     if (btnVFem) {
       btnVFem.addEventListener('click', function () {
-        state.generoVoz = 'fem';
-        loadVoiceSamples('fem', true);
+        setVoiceGender('fem');
         syncModalControls();
       });
     }
     var btnVMasc = document.getElementById('btnMsaVoiceMascModal');
     if (btnVMasc) {
       btnVMasc.addEventListener('click', function () {
-        state.generoVoz = 'masc';
-        loadVoiceSamples('masc', true);
+        setVoiceGender('masc');
+        syncModalControls();
+      });
+    }
+    var btnVOff = document.getElementById('btnMsaVoiceOffModal');
+    if (btnVOff) {
+      btnVOff.addEventListener('click', function () {
+        setVoiceGender('off');
+        stopActiveVoice(0.02);
         syncModalControls();
       });
     }
