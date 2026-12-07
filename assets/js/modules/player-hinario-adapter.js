@@ -795,11 +795,13 @@
 
     var keptScorePart = partList.querySelector('score-part');
     if (keptScorePart) {
+      keptScorePart.setAttribute('id', 'P1');
       var pn = keptScorePart.querySelector('part-name');
       if (pn) pn.textContent = meta.label;
       var pa = keptScorePart.querySelector('part-abbreviation');
       if (pa) pa.textContent = v.toUpperCase();
     }
+    targetPart.setAttribute('id', 'P1');
 
     var measures = targetPart.querySelectorAll('measure');
     var shouldApplyClef = !!(profile.preferredClef && profile.applyClefVoices.indexOf(v) >= 0);

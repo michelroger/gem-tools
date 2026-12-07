@@ -22,7 +22,17 @@
 
     var importedScorePartB = xmlA.importNode(scorePartB, true);
     var importedPartB = xmlA.importNode(partB, true);
+    var existingIds = {};
+    Array.prototype.slice.call(rootA.querySelectorAll('part')).forEach(function (pEl) {
+      var pid = pEl.getAttribute('id');
+      if (pid) existingIds[pid] = true;
+    });
     var partId = secondaryPartId || ('P' + (rootA.querySelectorAll('part').length + 1));
+    if (existingIds[partId]) {
+      var nextNum = 1;
+      while (existingIds['P' + nextNum]) nextNum++;
+      partId = 'P' + nextNum;
+    }
     importedScorePartB.setAttribute('id', partId);
     importedPartB.setAttribute('id', partId);
 
