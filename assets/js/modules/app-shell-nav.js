@@ -375,9 +375,148 @@
     });
   }
 
+  /* =========================================================================
+   * TRAVA DE ROTAÇÃO E ZOOM DA TELA (CELULAR / TABLET)
+   * ========================================================================= */
+  function initScreenLockControl() {
+    var btn = document.getElementById('btnGemScreenLock');
+    if (!btn) return;
+
+    var VIEWPORT_UNLOCKED = 'width=device-width, initial-scale=1.0, minimum-scale=0.5, maximum-scale=4.0, user-scalable=yes';
+    var VIEWPORT_LOCKED = 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no';
+    var locked = false;
+    var lastTouchEndTs = 0;
+    var toastTimer = null;
+
+    function showLockToast(msg) {
+      var el = document.getElementById('gemLockToast');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'gemLockToast';
+        el.className = 'gem-lock-toast';
+        document.body.appendChild(el);
+      }
+      el.textContent = msg;
+      el.classList.add('visible');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        el.classList.remove('visible');
+      }, 2400);
+    }
+
+    function setViewportMeta(content) {
+      var meta = document.querySelector('meta[name="viewport"]');
+      if (meta) meta.setAttribute('content', content);
+    }
+
+    function blockMultiTouch(e) {
+      if (!locked) return;
+      if (e.touches && e.touches.length > 1) {
+        e.preventDefault();
+      }
+    }
+
+    function blockDoubleTapZoom(e) {
+      if (!locked) return;
+      var now = Date.now();
+      if (now - lastTouchEndTs <= 300) {
+        // Permite toques rápidos repetidos nos botões de notas/instrumento sem dar zoom
+        if (!e.target || !e.target.closest || !e.target.closest('.finger-cell, .di-valve-btn, .di-ww-key, .di-organ-black')) {
+          e.preventDefault();
+        }
+      }
+      lastTouchEndTs = now;
+    }
+
+    function blockGesture(e) {
+      if (locked) e.preventDefault();
+    }
+
+    function blockCtrlWheel(e) {
+      if (locked && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+      }
+    }
+
+    document.addEventListener('touchstart', blockMultiTouch, { passive: false });
+    document.addEventListener('touchmove', blockMultiTouch, { passive: false });
+    document.addEventListener('touchend', blockDoubleTapZoom, { passive: false });
+    document.addEventListener('gesturestart', blockGesture, { passive: false });
+    document.addEventListener('gesturechange', blockGesture, { passive: false });
+    document.addEventListener('wheel', blockCtrlWheel, { passive: false });
+
+    function updateLockBtnUi() {
+      btn.classList.toggle('is-locked', locked);
+      btn.setAttribute('aria-pressed', locked ? 'true' : 'false');
+      btn.setAttribute('title', locked ? 'Tela e zoom travados (toque para liberar)' : 'Travar rotação e zoom da tela');
+      btn.setAttribute('aria-label', locked ? 'Liberar rotação e zoom da tela' : 'Travar rotação e zoom da tela');
+      btn.innerHTML = '<i data-lucide="' + (locked ? 'lock' : 'unlock') + '" aria-hidden="true"></i>';
+      if (window.gemRefreshLucide) window.gemRefreshLucide();
+    }
+
+    function lockOrientationNow() {
+      try {
+        if (!screen || !screen.orientation || typeof screen.orientation.lock !== 'function') {
+          return Promise.resolve(false);
+        }
+        var currentType = screen.orientation.type || (window.innerWidth > window.innerHeight ? 'landscape' : 'portrait');
+        return screen.orientation.lock(currentType).then(function () {
+          return true;
+        }).catch(function () {
+          /* Alguns navegadores móveis exigem fullscreen para travar a orientação */
+          var docEl = document.documentElement;
+          if (!document.fullscreenElement && docEl && typeof docEl.requestFullscreen === 'function') {
+            return docEl.requestFullscreen().then(function () {
+              return screen.orientation.lock(currentType).then(function () { return true; }).catch(function () { return false; });
+            }).catch(function () { return false; });
+          }
+          return false;
+        });
+      } catch (err) {
+        return Promise.resolve(false);
+      }
+    }
+
+    function unlockOrientationNow() {
+      try {
+        if (screen && screen.orientation && typeof screen.orientation.unlock === 'function') {
+          screen.orientation.unlock();
+        }
+        if (document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+          document.exitFullscreen().catch(function () { });
+        }
+      } catch (err) { }
+    }
+
+    btn.addEventListener('click', function () {
+      locked = !locked;
+      document.documentElement.classList.toggle('gem-screen-locked', locked);
+      document.body.classList.toggle('gem-screen-locked', locked);
+      setViewportMeta(locked ? VIEWPORT_LOCKED : VIEWPORT_UNLOCKED);
+      updateLockBtnUi();
+
+      if (locked) {
+        lockOrientationNow().then(function (orientOk) {
+          showLockToast(orientOk
+            ? '🔒 Rotação e zoom travados'
+            : '🔒 Zoom travado (trave a rotação no menu do aparelho se necessário)');
+        });
+      } else {
+        unlockOrientationNow();
+        showLockToast('🔓 Rotação e zoom liberados');
+      }
+    });
+
+    updateLockBtnUi();
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initAppShellNav);
+    document.addEventListener('DOMContentLoaded', function () {
+      initAppShellNav();
+      initScreenLockControl();
+    });
   } else {
     initAppShellNav();
+    initScreenLockControl();
   }
 })();

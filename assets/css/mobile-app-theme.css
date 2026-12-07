@@ -2569,3 +2569,44 @@ body.static-bottom-nav .container {
 [data-theme="dark"] .di-st-pill {
   color: #cbd5d0;
 }
+
+/* ============================================================================
+ * TRAVA DE ROTAÇÃO E ZOOM DA TELA (TOPBAR)
+ * ============================================================================ */
+.gem-icon-btn.is-locked {
+  background: #0f5132 !important;
+  color: #ffffff !important;
+  border-color: #0f5132 !important;
+  box-shadow: 0 2px 8px rgba(15, 81, 50, 0.3);
+}
+
+html.gem-screen-locked,
+body.gem-screen-locked {
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+
+.gem-lock-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translate(-50%, 16px);
+  background: #17231c;
+  color: #f4f7f5;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.55rem 0.95rem;
+  border-radius: 999px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  max-width: 90vw;
+  text-align: center;
+}
+
+.gem-lock-toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
