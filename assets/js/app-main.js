@@ -10022,21 +10022,21 @@
   }
 
   /** Chamado ao soltar o botão: para a nota e aplica a lógica do modo (desafio/learn/free). */
-  function onNoteEnd(noteId, freqHz, stringKey, position) {
+  function onNoteEnd(noteId, freqHz, stringKey, position, displayLabelOpt) {
     var nota = NOTAS.find(function (n) { return n.id === noteId; });
-    if (!nota) return;
+    if (!nota && !(isFinite(freqHz) && freqHz > 0)) return;
 
     var isFreeChallenge = currentMode === 'challenge' &&
       window.DigitalInstrumentPad &&
       typeof window.DigitalInstrumentPad.isFreePlayingMode === 'function' &&
       window.DigitalInstrumentPad.isFreePlayingMode();
-    var nomeNaTonalidade = getNoteNameInKey(noteId, currentKey);
+    var nomeNaTonalidade = displayLabelOpt || (nota ? getNoteNameInKey(noteId, currentKey) : noteId);
     if (currentMode === 'learn') {
       setMessage('Esta é a nota ' + nomeNaTonalidade + '. Mantenha pressionado para ouvir de novo.');
       speak('Nota ' + nomeNaTonalidade);
     } else if (isFreeChallenge) {
       var labelLivre = nomeNaTonalidade;
-      if (stringKey) labelLivre += ' · corda ' + getNoteNameInKey(stringKey, currentKey) + (position === 0 ? ' (solta)' : ' (' + position + 'º dedo)');
+      if (stringKey) labelLivre += ' · corda ' + getNoteNameInKey(stringKey, currentKey) + (position === 0 ? ' (solta)' : (displayLabelOpt ? '' : ' (' + position + 'º dedo)'));
       var dispLivre = document.getElementById('currentNoteDisplay');
       if (dispLivre) dispLivre.textContent = labelLivre;
       setMessage('Nota tocada: ' + labelLivre + '.');
@@ -11870,18 +11870,20 @@
       var freq = cell.dataset.freq ? parseFloat(cell.dataset.freq) : undefined;
       var stringKey = cell.dataset.stringKey || null;
       var position = cell.dataset.position != null ? parseInt(cell.dataset.position, 10) : null;
+      var displayLabel = cell.dataset.displayLabel || null;
+      var fingerInfo = cell.dataset.fingerInfo || null;
       var nota = NOTAS.find(function (n) { return n.id === noteId; });
-      if (!nota) return;
+      if (!nota && !(isFinite(freq) && freq > 0)) return;
 
       if (activePointerNotes[pointerId]) {
         var prev = activePointerNotes[pointerId];
         if (prev.cancelInit) prev.cancelInit();
         if (prev.stop) prev.stop();
         if (prev.cell) prev.cell.classList.remove('playing');
-        onNoteEnd(prev.noteId, prev.freq, prev.stringKey, prev.position);
+        onNoteEnd(prev.noteId, prev.freq, prev.stringKey, prev.position, prev.displayLabel);
       }
 
-      var data = { noteId: noteId, freq: freq, stringKey: stringKey, position: position, cell: cell, stop: null, cancelInit: null };
+      var data = { noteId: noteId, freq: freq, stringKey: stringKey, position: position, displayLabel: displayLabel, cell: cell, stop: null, cancelInit: null };
       data.cancelInit = startNoteSoundForPointer(noteId, freq, function (fn) {
         data.stop = fn;
       });
@@ -11892,8 +11894,9 @@
       if (isEarChallengeMode) {
         document.getElementById('currentNoteDisplay').textContent = '?';
       } else {
-        var noteDispText = getNoteNameInKey(noteId, currentKey);
+        var noteDispText = displayLabel || getNoteNameInKey(noteId, currentKey);
         if (stringKey) noteDispText += ' · corda ' + getNoteNameInKey(stringKey, currentKey);
+        if (fingerInfo) noteDispText += ' · ' + fingerInfo;
         document.getElementById('currentNoteDisplay').textContent = noteDispText;
         clearViolinHighlight();
         cell.classList.add('highlight');
@@ -11907,7 +11910,7 @@
       if (data.cancelInit) data.cancelInit();
       if (data.stop) data.stop();
       if (data.cell) data.cell.classList.remove('playing');
-      onNoteEnd(data.noteId, data.freq, data.stringKey, data.position);
+      onNoteEnd(data.noteId, data.freq, data.stringKey, data.position, data.displayLabel);
       delete activePointerNotes[pointerId];
     }
 

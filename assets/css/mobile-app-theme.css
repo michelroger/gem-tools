@@ -2422,3 +2422,150 @@ body.static-bottom-nav .container {
   background: rgba(245, 158, 11, 0.08);
   border: 1px dashed rgba(217, 119, 6, 0.45);
 }
+
+/* ============================================================================
+ * BRAÇO CROMÁTICO DE 1ª POSIÇÃO (VIOLINO / VIOLA / VIOLONCELO — ♭ · ♮ · ♯)
+ * ============================================================================ */
+.di-strings-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.65rem;
+}
+
+.di-st-group {
+  display: inline-flex;
+  background: rgba(15, 81, 50, 0.08);
+  padding: 3px;
+  border-radius: 10px;
+  gap: 3px;
+}
+
+.di-st-pill {
+  border: none;
+  background: transparent;
+  color: var(--gem-ink-soft, #47584e);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.3rem 0.62rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.di-st-pill.active {
+  background: #0f5132;
+  color: #ffffff;
+  box-shadow: 0 2px 5px rgba(15, 81, 50, 0.22);
+}
+
+.di-ebony-neck.is-chromatic {
+  padding: 0.85rem 0.65rem 0.7rem;
+}
+
+.di-neck-pos.is-tape {
+  color: #fde68a;
+  position: relative;
+}
+
+.di-neck-pos.is-tape::after {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 2px;
+  margin: 3px auto 0;
+  border-radius: 99px;
+  background: #d4a03a;
+}
+
+.finger-cell.di-fret-chroma {
+  min-height: 46px;
+  padding: 0.25rem 0.12rem !important;
+  border-radius: 11px !important;
+}
+
+.finger-cell.di-fret-chroma.on-tape::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  bottom: -7px;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: rgba(212, 160, 58, 0.28);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.finger-cell.di-fret-chroma.is-natural-note {
+  background: #ffffff !important;
+  color: #15221a !important;
+  border: 2px solid rgba(15, 81, 50, 0.28) !important;
+}
+
+.finger-cell.di-fret-chroma.is-accidental-note {
+  background: linear-gradient(180deg, #322c28 0%, #241f1c 100%) !important;
+  color: #fde68a !important;
+  border: 1.5px solid #b8872a !important;
+}
+
+.finger-cell.di-fret-chroma.is-accidental-note .di-fret-finger {
+  color: #e6d5a7;
+  opacity: 0.85;
+}
+
+.finger-cell.di-fret-chroma.is-open-string {
+  background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%) !important;
+  color: #78350f !important;
+  border: 2px solid #d97706 !important;
+}
+
+.finger-cell.di-fret-chroma .finger-note {
+  font-size: 0.84rem;
+}
+
+.finger-cell.di-fret-chroma .di-fret-finger {
+  font-size: 0.62rem;
+}
+
+.di-neck-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.65rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.7rem;
+  color: #d6ccc2;
+}
+
+.di-neck-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.di-leg-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.di-leg-dot.is-nat { background: #ffffff; border: 1px solid #0f5132; }
+.di-leg-dot.is-acc { background: #2c2622; border: 1px solid #b8872a; }
+.di-leg-dot.is-open { background: #fde68a; border: 1px solid #d97706; }
+.di-leg-tape {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  border-radius: 99px;
+  background: #d4a03a;
+}
+
+[data-theme="dark"] .di-st-pill {
+  color: #cbd5d0;
+}

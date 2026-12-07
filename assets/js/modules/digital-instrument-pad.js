@@ -245,14 +245,90 @@
   /* Estado interno do instrumento digital atual */
   var state = {
     instrumentId: 'violino',
-    mode: 'learn',            // 'learn' | 'challenge'
-    challengeSubMode: 'fingering', // 'fingering' (mostra nota para montar dedilhado) | 'ear' (só ouvido)
-    activeValves: {},         // { 1: bool, 2: bool, 3: bool }
+    mode: 'learn',                 // 'learn' | 'challenge'
+    challengeSubMode: 'fingering', // 'fingering' (Dedilhado Livre) | 'ear' (Desafio de Ouvido)
+    stringsViewMode: 'chromatic',  // 'chromatic' (♭·♮·♯) | 'natural' (só naturais)
+    stringsAccidental: 'flat',     // 'flat' (♭) | 'sharp' (♯)
+    activeValves: {},              // { 1: bool, 2: bool, 3: bool }
     activePartial: 'low',
-    slidePosition: 1,         // 1..7 (trombone)
-    activeKeys: {},           // { T: bool, L1: bool, ... }
+    slidePosition: 1,              // 1..7 (trombone)
+    activeKeys: {},                // { T: bool, L1: bool, ... }
     hintNoteId: null,
     callbacks: null
+  };
+
+  /* Mapa cromático de 12 semitons (MIDI % 12) */
+  var CHROMA_META = [
+    { id: 'do',   natural: true,  flat: 'Dó',  sharp: 'Dó'  }, // 0
+    { id: 'do#',  natural: false, flat: 'Ré♭', sharp: 'Dó♯' }, // 1
+    { id: 're',   natural: true,  flat: 'Ré',  sharp: 'Ré'  }, // 2
+    { id: 're#',  natural: false, flat: 'Mi♭', sharp: 'Ré♯' }, // 3
+    { id: 'mi',   natural: true,  flat: 'Mi',  sharp: 'Mi'  }, // 4
+    { id: 'fa',   natural: true,  flat: 'Fá',  sharp: 'Fá'  }, // 5
+    { id: 'fa#',  natural: false, flat: 'Sol♭',sharp: 'Fá♯' }, // 6
+    { id: 'sol',  natural: true,  flat: 'Sol', sharp: 'Sol' }, // 7
+    { id: 'sol#', natural: false, flat: 'Lá♭', sharp: 'Sol♯'}, // 8
+    { id: 'la',   natural: true,  flat: 'Lá',  sharp: 'Lá'  }, // 9
+    { id: 'la#',  natural: false, flat: 'Si♭', sharp: 'Lá♯' }, // 10
+    { id: 'si',   natural: true,  flat: 'Si',  sharp: 'Si'  }  // 11
+  ];
+
+  /* Cordas soltas (MIDI base) e definição de dedos por semitom (1ª posição real) */
+  var STRING_INSTRUMENT_CONFIG = {
+    violino: {
+      openStrings: [
+        { key: 'sol', midi: 55, freq: 196.00 }, // G3
+        { key: 're',  midi: 62, freq: 293.66 }, // D4
+        { key: 'la',  midi: 69, freq: 440.00 }, // A4
+        { key: 'mi',  midi: 76, freq: 659.25 }  // E5
+      ],
+      /* 8 semitons da 1ª posição (da esquerda 4º dedo = 7 até a direita Solta = 0) */
+      semitones: [
+        { st: 7, colTitle: '4º',   fingerTag: '4º',   fingerInfo: '4º dedo',       isTape: true  },
+        { st: 6, colTitle: '3º♯',  fingerTag: '3º♯',  fingerInfo: '3º alto / 4º♭', isTape: false },
+        { st: 5, colTitle: '3º',   fingerTag: '3º',   fingerInfo: '3º dedo',       isTape: true  },
+        { st: 4, colTitle: '2º♯',  fingerTag: '2º',   fingerInfo: '2º dedo alto',  isTape: true  },
+        { st: 3, colTitle: '2º♭',  fingerTag: '2º♭',  fingerInfo: '2º dedo baixo', isTape: false },
+        { st: 2, colTitle: '1º',   fingerTag: '1º',   fingerInfo: '1º dedo',       isTape: true  },
+        { st: 1, colTitle: '1º♭',  fingerTag: '1º♭',  fingerInfo: '1º dedo baixo', isTape: false },
+        { st: 0, colTitle: 'Solta',fingerTag: 'Solta',fingerInfo: 'corda solta',   isNut: true   }
+      ]
+    },
+    viola: {
+      openStrings: [
+        { key: 'do',  midi: 48, freq: 130.81 }, // C3
+        { key: 'sol', midi: 55, freq: 196.00 }, // G3
+        { key: 're',  midi: 62, freq: 293.66 }, // D4
+        { key: 'la',  midi: 69, freq: 440.00 }  // A4
+      ],
+      semitones: [
+        { st: 7, colTitle: '4º',   fingerTag: '4º',   fingerInfo: '4º dedo',       isTape: true  },
+        { st: 6, colTitle: '3º♯',  fingerTag: '3º♯',  fingerInfo: '3º alto / 4º♭', isTape: false },
+        { st: 5, colTitle: '3º',   fingerTag: '3º',   fingerInfo: '3º dedo',       isTape: true  },
+        { st: 4, colTitle: '2º♯',  fingerTag: '2º',   fingerInfo: '2º dedo alto',  isTape: true  },
+        { st: 3, colTitle: '2º♭',  fingerTag: '2º♭',  fingerInfo: '2º dedo baixo', isTape: false },
+        { st: 2, colTitle: '1º',   fingerTag: '1º',   fingerInfo: '1º dedo',       isTape: true  },
+        { st: 1, colTitle: '1º♭',  fingerTag: '1º♭',  fingerInfo: '1º dedo baixo', isTape: false },
+        { st: 0, colTitle: 'Solta',fingerTag: 'Solta',fingerInfo: 'corda solta',   isNut: true   }
+      ]
+    },
+    violoncelo: {
+      openStrings: [
+        { key: 'do',  midi: 36, freq: 65.41  }, // C2
+        { key: 'sol', midi: 43, freq: 98.00  }, // G2
+        { key: 're',  midi: 50, freq: 146.83 }, // D3
+        { key: 'la',  midi: 57, freq: 220.00 }  // A3
+      ],
+      /* 1ª posição real do violoncelo (1 dedo por semitom + extensão) */
+      semitones: [
+        { st: 5, colTitle: '4º',   fingerTag: '4º',   fingerInfo: '4º dedo',       isTape: true  },
+        { st: 4, colTitle: '3º',   fingerTag: '3º',   fingerInfo: '3º dedo',       isTape: true  },
+        { st: 3, colTitle: '2º',   fingerTag: '2º',   fingerInfo: '2º dedo',       isTape: true  },
+        { st: 2, colTitle: '1º',   fingerTag: '1º',   fingerInfo: '1º dedo',       isTape: true  },
+        { st: 1, colTitle: '1º♭',  fingerTag: '1º♭',  fingerInfo: '1º recuado',    isTape: false },
+        { st: 0, colTitle: 'Solta',fingerTag: 'Solta',fingerInfo: 'corda solta',   isNut: true   }
+      ]
+    }
   };
 
   function getSpecType(inst) {
@@ -485,59 +561,174 @@
    * RENDERIZADORES ESPECÍFICOS POR FAMÍLIA DE INSTRUMENTO
    * ========================================================================= */
 
-  /* 1. ESPELHO DE CORDAS (Violino, Viola, Violoncelo) */
+  /* 1. ESPELHO REALISTA DE CORDAS (Violino, Viola, Violoncelo — 1ª posição cromática ♭·♮·♯) */
   function renderStringsPad(board, inst, getNoteNameFn) {
     board.className = 'violin-board di-strings-board di-strings-' + inst.id;
     board.removeAttribute('style');
 
+    var cfg = STRING_INSTRUMENT_CONFIG[inst.id];
+    var isChromatic = state.stringsViewMode === 'chromatic' && !!cfg;
+    var preferFlat = state.stringsAccidental !== 'sharp';
+
+    /* Barra de opções do braço (Cromático ♭·♮·♯ vs Só Naturais + Bemóis/Sustenidos) */
+    if (cfg) {
+      var toolbar = document.createElement('div');
+      toolbar.className = 'di-strings-toolbar';
+      toolbar.innerHTML =
+        '<div class="di-st-group" role="group" aria-label="Posições no braço">' +
+          '<button type="button" class="di-st-pill' + (isChromatic ? ' active' : '') + '" data-st-view="chromatic">♭ · ♮ · ♯ Completo</button>' +
+          '<button type="button" class="di-st-pill' + (!isChromatic ? ' active' : '') + '" data-st-view="natural">Só Naturais</button>' +
+        '</div>' +
+        (isChromatic
+          ? '<div class="di-st-group" role="group" aria-label="Grafia dos acidentes">' +
+              '<button type="button" class="di-st-pill' + (preferFlat ? ' active' : '') + '" data-st-acc="flat">Bemóis (♭)</button>' +
+              '<button type="button" class="di-st-pill' + (!preferFlat ? ' active' : '') + '" data-st-acc="sharp">Sustenidos (♯)</button>' +
+            '</div>'
+          : '');
+      toolbar.querySelectorAll('[data-st-view]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.stringsViewMode = b.dataset.stView;
+          renderStringsPad(board, inst, getNoteNameFn);
+        });
+      });
+      toolbar.querySelectorAll('[data-st-acc]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.stringsAccidental = b.dataset.stAcc;
+          renderStringsPad(board, inst, getNoteNameFn);
+        });
+      });
+      board.innerHTML = '';
+      board.appendChild(toolbar);
+    }
+
+    var wrap = document.createElement('div');
+    wrap.className = 'di-ebony-neck' + (isChromatic ? ' is-chromatic' : '');
+
+    if (isChromatic && cfg) {
+      var cols = cfg.semitones;
+      var colCount = cols.length;
+      var gridCols = '48px repeat(' + colCount + ', minmax(46px, 1fr))';
+
+      /* Cabeçalho com posições de dedos e fitas guias */
+      var headerRow = document.createElement('div');
+      headerRow.className = 'di-neck-header di-neck-header-chroma';
+      headerRow.style.gridTemplateColumns = gridCols;
+      headerRow.innerHTML = '<div class="di-neck-corner">Corda</div>';
+      cols.forEach(function (c) {
+        var colH = document.createElement('div');
+        colH.className = 'di-neck-pos' + (c.isNut ? ' is-nut' : '') + (c.isTape ? ' is-tape' : '');
+        colH.textContent = c.colTitle;
+        colH.title = c.fingerInfo;
+        headerRow.appendChild(colH);
+      });
+      wrap.appendChild(headerRow);
+
+      /* Linhas: 4 cordas reais (Sol, Ré, Lá, Mi no violino; Dó, Sol, Ré, Lá na viola/cello) */
+      cfg.openStrings.forEach(function (sObj, sIdx) {
+        var row = document.createElement('div');
+        row.className = 'di-string-row di-string-row-chroma di-string-gauge-' + sIdx;
+        row.style.gridTemplateColumns = gridCols;
+
+        var sLabel = document.createElement('div');
+        sLabel.className = 'di-string-name';
+        sLabel.textContent = getNoteNameFn(sObj.key);
+        row.appendChild(sLabel);
+
+        var wire = document.createElement('div');
+        wire.className = 'di-string-wire';
+        row.appendChild(wire);
+
+        cols.forEach(function (c) {
+          var midi = sObj.midi + c.st;
+          var chroma = CHROMA_META[((midi % 12) + 12) % 12];
+          var freq = sObj.freq * Math.pow(2, c.st / 12);
+          var noteLabel = chroma.natural ? chroma.flat : (preferFlat ? chroma.flat : chroma.sharp);
+          var isNatural = chroma.natural;
+
+          /* Mapeia posição compatível (0..4) para o desafio de ouvido nas notas naturais */
+          var compatPos = c.st === 0 ? 0 : (c.st <= 2 ? 1 : (c.st <= 4 ? 2 : (c.st <= 6 ? 3 : 4)));
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'finger-cell di-fret-btn di-fret-chroma' +
+            (c.isNut ? ' pos-0 is-open-string' : (isNatural ? ' is-natural-note' : ' is-accidental-note')) +
+            (c.isTape ? ' on-tape' : '') +
+            ' ' + (inst.cordaClasses[sObj.key] || '');
+          btn.dataset.noteId = chroma.id;
+          btn.dataset.freq = freq.toFixed(2);
+          btn.dataset.stringKey = sObj.key;
+          btn.dataset.position = String(compatPos);
+          btn.dataset.displayLabel = noteLabel;
+          btn.dataset.fingerInfo = c.fingerInfo;
+
+          btn.setAttribute('aria-label', 'Nota ' + noteLabel + ', corda ' + getNoteNameFn(sObj.key) + ', ' + c.fingerInfo);
+          btn.innerHTML =
+            '<span class="finger-note">' + noteLabel + '</span>' +
+            '<span class="di-fret-finger">' + c.fingerTag + '</span>';
+          row.appendChild(btn);
+        });
+
+        wrap.appendChild(row);
+      });
+
+      /* Legenda sutil na base do braço */
+      var legend = document.createElement('div');
+      legend.className = 'di-neck-legend';
+      legend.innerHTML =
+        '<span><i class="di-leg-dot is-nat"></i> Natural (♮)</span>' +
+        '<span><i class="di-leg-dot is-acc"></i> Bemol / Sustenido (♭/♯)</span>' +
+        '<span><i class="di-leg-dot is-open"></i> Corda Solta (0)</span>' +
+        '<span><i class="di-leg-tape"></i> Fita guia (1º·2º·3º·4º)</span>';
+      wrap.appendChild(legend);
+
+      board.appendChild(wrap);
+      return;
+    }
+
+    /* Modo simplificado: Só Naturais (4º à esquerda → Solta à direita) */
     var cordas = inst.cordas || [];
     var fingerboard = inst.fingerboard || [];
     var freqBoard = inst.freqBoard || [];
     var isCello = inst.id === 'violoncelo';
 
-    var wrap = document.createElement('div');
-    wrap.className = 'di-ebony-neck';
-
-    /* Cabeçalho: dedos (4º à esquerda → 1º e Solta à direita, como na mão esquerda) */
-    var headerRow = document.createElement('div');
-    headerRow.className = 'di-neck-header';
-    headerRow.innerHTML = '<div class="di-neck-corner">Corda</div>';
+    var headerRowN = document.createElement('div');
+    headerRowN.className = 'di-neck-header';
+    headerRowN.innerHTML = '<div class="di-neck-corner">Corda</div>';
     var fingerTitles = isCello
       ? ['Solta (0)', '1º Dedo', '2º/3º Dedo', '4º Dedo', 'Ext.']
       : ['Solta (0)', '1º Dedo', '2º Dedo', '3º Dedo', '4º Dedo'];
     for (var pos = 4; pos >= 0; pos--) {
-      var colH = document.createElement('div');
-      colH.className = 'di-neck-pos' + (pos === 0 ? ' is-nut' : '');
-      colH.textContent = fingerTitles[pos];
-      headerRow.appendChild(colH);
+      var colHN = document.createElement('div');
+      colHN.className = 'di-neck-pos' + (pos === 0 ? ' is-nut' : '');
+      colHN.textContent = fingerTitles[pos];
+      headerRowN.appendChild(colHN);
     }
-    wrap.appendChild(headerRow);
+    wrap.appendChild(headerRowN);
 
-    /* Linhas: uma por corda (da mais aguda em cima ou mais grave — mantendo ordem clássica) */
     for (var s = 0; s < cordas.length; s++) {
       var stringKey = cordas[s];
-      var row = document.createElement('div');
-      row.className = 'di-string-row di-string-gauge-' + s;
+      var rowN = document.createElement('div');
+      rowN.className = 'di-string-row di-string-gauge-' + s;
 
-      var sLabel = document.createElement('div');
-      sLabel.className = 'di-string-name';
-      sLabel.textContent = getNoteNameFn(stringKey);
-      row.appendChild(sLabel);
+      var sLabelN = document.createElement('div');
+      sLabelN.className = 'di-string-name';
+      sLabelN.textContent = getNoteNameFn(stringKey);
+      rowN.appendChild(sLabelN);
 
-      var wire = document.createElement('div');
-      wire.className = 'di-string-wire';
-      row.appendChild(wire);
+      var wireN = document.createElement('div');
+      wireN.className = 'di-string-wire';
+      rowN.appendChild(wireN);
 
       for (var p = 4; p >= 0; p--) {
         var noteId = fingerboard[p][s];
-        var freq = freqBoard[p] ? freqBoard[p][s] : undefined;
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'finger-cell di-fret-btn pos-' + p + ' ' + (inst.cordaClasses[stringKey] || '');
-        btn.dataset.noteId = noteId;
-        if (freq) btn.dataset.freq = String(freq);
-        btn.dataset.stringKey = stringKey;
-        btn.dataset.position = String(p);
+        var freqN = freqBoard[p] ? freqBoard[p][s] : undefined;
+        var btnN = document.createElement('button');
+        btnN.type = 'button';
+        btnN.className = 'finger-cell di-fret-btn pos-' + p + ' ' + (inst.cordaClasses[stringKey] || '');
+        btnN.dataset.noteId = noteId;
+        if (freqN) btnN.dataset.freq = String(freqN);
+        btnN.dataset.stringKey = stringKey;
+        btnN.dataset.position = String(p);
 
         var noteText = getNoteNameFn(noteId);
         var fingerTag = p === 0 ? 'Solta' : (p + 'º');
@@ -545,14 +736,14 @@
           fingerTag = CELLO_FINGER_LABELS[stringKey][p].split(' ')[0];
         }
 
-        btn.setAttribute('aria-label', 'Nota ' + noteText + ', corda ' + getNoteNameFn(stringKey) + ', dedo ' + fingerTag);
-        btn.innerHTML =
+        btnN.setAttribute('aria-label', 'Nota ' + noteText + ', corda ' + getNoteNameFn(stringKey) + ', dedo ' + fingerTag);
+        btnN.innerHTML =
           '<span class="di-fret-dot"></span>' +
           '<span class="finger-note">' + noteText + '</span>' +
           '<span class="di-fret-finger">' + fingerTag + '</span>';
-        row.appendChild(btn);
+        rowN.appendChild(btnN);
       }
-      wrap.appendChild(row);
+      wrap.appendChild(rowN);
     }
 
     board.appendChild(wrap);
