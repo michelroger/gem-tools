@@ -449,11 +449,11 @@
           if (!isFinite(durationDiv) || durationDiv <= 0) durationDiv = 0;
           var durSec = Math.max(0.06, (durationDiv / divisions) * (60 / tempo));
 
-          // Se a nota (ou qualquer voz sincronizada nesse tempo) possui fermata, prolonga 2.2x
+          // Se a nota (ou qualquer voz sincronizada nesse tempo) possui fermata, prolonga o som
           var fermataKey = measureIdx + ':' + Math.round((noteStartTick / divisions) * 1000);
           var hasFermata = !!noteNode.querySelector('notations fermata, fermata') || !!fermataMap[fermataKey];
           if (hasFermata) {
-            durSec = durSec * 2.2;
+            durSec = Math.max(durSec * 2.35, durSec + 1.1);
           }
 
           if (!isChord) {
@@ -511,6 +511,10 @@
             }
             if (prevEv && !prevEv.isRest && prevEv.midi === midi) {
               prevEv.durationSec = Math.max(0.06, (prevEv.durationSec || 0) + durSec);
+              if (hasFermata) {
+                prevEv.hasFermata = true;
+                prevEv.fermataDurationSec = (prevEv.fermataDurationSec || 0) + durSec;
+              }
               extendedTie = true;
               if (tieStart || tieContinue) tieOpenEventIndex[tieKey] = prevIdx;
               else delete tieOpenEventIndex[tieKey];
@@ -521,6 +525,8 @@
             var evObj = {
               startSec: startSec,
               durationSec: durSec,
+              hasFermata: hasFermata,
+              fermataDurationSec: hasFermata ? durSec : 0,
               isRest: isRest,
               isChord: isChord,
               midi: midi,

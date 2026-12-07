@@ -769,6 +769,7 @@
                           (nextEv.pitchKey === 'unpitched');
           if (nextEv.hasTieStop && samePitch) {
             curEv.durationSec += nextEv.originalDurSec;
+            if (nextEv.hasFermata) curEv.hasFermata = true;
             nextEv.isTiedContinuation = true;
             if (!nextEv.hasTieStart) {
               break;
@@ -819,7 +820,7 @@
     }
   }
 
-  function playVoiceAudioBuffer(buf, durationSec, scheduleTime, isShortSample) {
+  function playVoiceAudioBuffer(buf, durationSec, scheduleTime, isShortSample, isFermata) {
     if (!state.somLeituraAtivo) return;
     if (!buf) {
       loadVoiceSamples(state.generoVoz, true);
@@ -876,8 +877,10 @@
       var breathGap = Math.min(0.080, Math.max(0.035, dur * 0.14));
       var voicedDur = Math.max(0.06, dur - breathGap);
 
-      // Fade-out suave nos últimos 30ms a 55ms simulando o ar e relaxamento vocal natural
-      var fadeLen = Math.min(0.055, Math.max(0.020, voicedDur * 0.22));
+      // Fade-out suave: em fermatas faz diminuendo gradativo nos últimos 55% do som
+      var fadeLen = isFermata
+        ? Math.max(0.45, voicedDur * 0.55)
+        : Math.min(0.055, Math.max(0.020, voicedDur * 0.22));
       var fadeStart = t + voicedDur - fadeLen;
 
       if (fadeStart > t) {
@@ -1153,6 +1156,11 @@
     var playOptions = (window.gemPlayerAudio && typeof window.gemPlayerAudio.buildSoundfontPlayOptions === 'function')
       ? window.gemPlayerAudio.buildSoundfontPlayOptions(dur, 0.65)
       : { duration: dur, gain: 0.65, attack: 0.015, release: 0.25 };
+    if (ev.hasFermata && dur > 0.5) {
+      var msaFade = Math.max(0.55, Math.min(2.8, dur * 0.60));
+      playOptions.duration = Math.max(0.18, dur - msaFade);
+      playOptions.release = msaFade;
+    }
 
     var loadedInst = loadedSoundfontCache[sfName];
     if (loadedInst && typeof loadedInst.play === 'function') {
@@ -1193,7 +1201,7 @@
       var taBuf = (g === 'masc')
         ? (voiceBanks.masc.vocalTaBuffer || bank.vocalTaBuffer)
         : ((isShortDur && voiceBanks.fem.shortVocalTaBuffer) || voiceBanks.fem.vocalTaBuffer || bank.vocalTaBuffer);
-      if (taBuf) playVoiceAudioBuffer(taBuf, dur, scheduleTime, isShortDur && taBuf === voiceBanks.fem.shortVocalTaBuffer);
+      if (taBuf) playVoiceAudioBuffer(taBuf, dur, scheduleTime, isShortDur && taBuf === voiceBanks.fem.shortVocalTaBuffer, !!ev.hasFermata);
     } else {
       // Leitura Métrica: fala o nome correto de cada nota (Dó, Ré, Mi, Fá, Sol, Lá, Si)
       var norm = normalizeNoteKey(ev.name);
@@ -1216,7 +1224,7 @@
                  voiceBanks.fem.noteVoiceBuffers['Dó'];
         }
       }
-      if (mBuf) playVoiceAudioBuffer(mBuf, dur, scheduleTime, usedShort);
+      if (mBuf) playVoiceAudioBuffer(mBuf, dur, scheduleTime, usedShort, !!ev.hasFermata);
     }
   }
 

@@ -9162,7 +9162,7 @@
     updatePlayerLiveFeedbackNow(current);
   }
 
-  function scheduleFallbackPlayerNote(freq, startAtCtx, durationSec) {
+  function scheduleFallbackPlayerNote(freq, startAtCtx, durationSec, isFermata) {
     var ctx = getAudioContext();
     if (!ctx) return;
     var osc = ctx.createOscillator();
@@ -9174,7 +9174,13 @@
     osc.frequency.setValueAtTime(freq, startAtCtx);
     gain.gain.setValueAtTime(0.0001, startAtCtx);
     gain.gain.exponentialRampToValueAtTime(vol, startAtCtx + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startAtCtx + Math.max(0.03, dur));
+    if (isFermata && dur > 0.4) {
+      var holdEnd = startAtCtx + Math.max(0.15, dur * 0.38);
+      gain.gain.setValueAtTime(vol, holdEnd);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAtCtx + dur);
+    } else {
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAtCtx + Math.max(0.03, dur));
+    }
     osc.connect(gain);
     connectNodeToOutput(gain, ctx);
     osc.start(startAtCtx);
@@ -9194,7 +9200,8 @@
     if (!event || event.isRest || !event.freq || event.freq <= 0) return;
     if (playerMutePlaybackEnabled) return;
     var rate = Math.max(0.4, playerPlaybackRate || 1);
-    var dur = Math.max(0.06, (event.durationSec * 0.96) / rate);
+    var isFermata = !!event.hasFermata;
+    var dur = Math.max(0.06, (event.durationSec * (isFermata ? 0.94 : 0.96)) / rate);
     if (instrument) {
       var noteName = freqToMidiNoteName(event.freq);
       var isVoiceInstrument = currentInstrument && currentInstrument.id === 'voz';
@@ -9202,7 +9209,17 @@
       if (isVoiceInstrument) gain = calmMode ? 0.02 : 0.035;
       // Pequena variação de dinâmica para reduzir efeito "machine gun".
       var humanGain = gain * (0.96 + (Math.random() * 0.08));
-      var note = instrument.play(noteName, startAtCtx, buildSoundfontPlayOptions(dur, humanGain));
+      var playOpts = buildSoundfontPlayOptions(dur, humanGain);
+      if (isFermata && dur > 0.5) {
+        var fermSlice = (event.fermataDurationSec && event.fermataDurationSec > 0)
+          ? Math.min(dur, (event.fermataDurationSec * 0.94) / rate)
+          : dur;
+        var fadeDur = Math.max(0.65, Math.min(3.2, Math.min(dur * 0.72, fermSlice * 0.62)));
+        var holdDur = Math.max(0.18, dur - fadeDur);
+        playOpts.duration = holdDur;
+        playOpts.release = fadeDur;
+      }
+      var note = instrument.play(noteName, startAtCtx, playOpts);
       if (isVoiceInstrument) {
         var ctxSf = getAudioContext();
         if (ctxSf) schedulePlayerSungSolfejo(ctxSf, startAtCtx, event.freq, dur, playerPlayToken);
@@ -9216,7 +9233,7 @@
       }
       return;
     }
-    scheduleFallbackPlayerNote(event.freq, startAtCtx, dur);
+    scheduleFallbackPlayerNote(event.freq, startAtCtx, dur, isFermata);
   }
 
   function stopPlayerPlayback(keepPosition) {
@@ -12793,16 +12810,6 @@
           if (!st.estudos[colId]) st.estudos[colId] = {};
           if (!st.estudos[colId][instKey]) st.estudos[colId][instKey] = {};
           if (!st.estudos[colId][instKey][itemId]) {
-            st.estudos[colId][instKey][itemId] = { aprovada: false, estudar: false, S: false, C: false, T: false, B: false };
-          }
-          
-          var ent = st.estudos[colId][instKey][itemId];
-          var item = getPlayerCatalogItemById(itemId);
-          var voices = getPlayerAvailableVoices(item);
-          
-          if (voices.length === 1) {
-            ent.aprovada = !ent.aprovada;
-          } else {
             var vP = hinosGetStudentVozPrincipal(st);
             var targetVoice = vP;
             var voicesLower = voices.map(function(v) { return v.toLowerCase(); });
