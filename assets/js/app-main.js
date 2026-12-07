@@ -1593,8 +1593,14 @@
     });
     if (!hinosState.students.length) {
       hinosState.activeStudentId = null;
-      saveHinosState();
+      saveHinosState(true);
       syncHinosActiveStudentVozUI();
+      updateActiveStudentComumUI();
+      if (typeof syncActiveStudentFirebaseListener === 'function') {
+        syncActiveStudentFirebaseListener();
+      }
+      if (typeof updateHomeDashboard === 'function') updateHomeDashboard();
+      if (typeof syncPlayerStudentControls === 'function') syncPlayerStudentControls();
       return;
     }
     if (prev && hinosState.students.some(function (s) { return s.id === prev; })) {
@@ -3358,6 +3364,13 @@
               hinosState.students.push(remoteStudent);
             }
             hinosState.activeStudentId = remoteStudent.id;
+            if (window.hinosImpersonatedMode || localStorage.getItem('gem-tools-teacher-backup')) {
+              window.hinosImpersonatedMode = false;
+              try { localStorage.removeItem('gem-tools-teacher-backup'); } catch (eImp) { }
+              var impBanner = document.getElementById('hinosImpersonationBanner');
+              if (impBanner) { impBanner.style.display = 'none'; impBanner.classList.add('hidden'); }
+              document.body.style.paddingTop = '0px';
+            }
             saveHinosState(true);
 
             if (inp) inp.value = '';
@@ -3368,6 +3381,8 @@
             updateHinosFaseGridCellClasses();
             updateMetodoFaseGridCellClasses();
             updateMetodoOverviewBars();
+            if (typeof updateHomeDashboard === 'function') updateHomeDashboard();
+            if (typeof syncPlayerStudentControls === 'function') syncPlayerStudentControls();
             
             syncActiveStudentFirebaseListener();
             setMessage('Perfil conectado com sucesso: ' + remoteStudent.name);
@@ -3411,12 +3426,14 @@
   window.HinosBindingAccess = {
     onStudentSelectChange: function (id) {
       hinosState.activeStudentId = id;
-      saveHinosState();
+      saveHinosState(true);
       syncHinosActiveStudentVozUI();
       refreshHinosVoiceButtons();
       if (typeof syncActiveStudentFirebaseListener === 'function') {
         syncActiveStudentFirebaseListener();
       }
+      if (typeof updateHomeDashboard === 'function') updateHomeDashboard();
+      if (typeof syncPlayerStudentControls === 'function') syncPlayerStudentControls();
     },
     onActiveStudentVozChange: function (value) {
       var st = getActiveHinosStudent();
@@ -3468,9 +3485,21 @@
       if (!window.confirm('Remover o aluno "' + (st.name || '') + '" e todo o progresso de hinos dele neste aparelho?')) return;
       hinosState.students = hinosState.students.filter(function (s) { return s.id !== st.id; });
       hinosState.activeStudentId = hinosState.students.length ? hinosState.students[0].id : null;
-      saveHinosState();
+      if (window.hinosImpersonatedMode || localStorage.getItem('gem-tools-teacher-backup')) {
+        window.hinosImpersonatedMode = false;
+        try { localStorage.removeItem('gem-tools-teacher-backup'); } catch (eImpRm) { }
+        var impBannerRm = document.getElementById('hinosImpersonationBanner');
+        if (impBannerRm) { impBannerRm.style.display = 'none'; impBannerRm.classList.add('hidden'); }
+        document.body.style.paddingTop = '0px';
+      }
+      saveHinosState(true);
+      if (typeof syncActiveStudentFirebaseListener === 'function') {
+        syncActiveStudentFirebaseListener();
+      }
       renderHinosStudentSelect();
       refreshHinosVoiceButtons();
+      if (typeof updateHomeDashboard === 'function') updateHomeDashboard();
+      if (typeof syncPlayerStudentControls === 'function') syncPlayerStudentControls();
     },
     exportBackup: function () {
       exportHinosBackup();
