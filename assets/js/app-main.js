@@ -5207,6 +5207,12 @@
   function createViolinBoard() {
     const board = document.getElementById('violinBoard');
     if (!board) return;
+    /* Preserva o botão de travar tela antes de limpar o conteúdo do board */
+    var lockBtnEl = document.getElementById('btnGemScreenLock');
+    var secHeader = document.querySelector('#violinSection .di-section-header');
+    if (lockBtnEl && secHeader && board.contains(lockBtnEl)) {
+      secHeader.appendChild(lockBtnEl);
+    }
     board.innerHTML = '';
     board.classList.remove('wind-layout');
 
