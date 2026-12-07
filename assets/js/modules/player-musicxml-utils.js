@@ -548,8 +548,14 @@
           }
 
           if (!isChord) {
-            partCursorStarts.push(startSec);
-            measureCursors.push(startSec);
+            /* O OSMD usa SkipInvisibleNotes=true e pula notas/pausas com print-object="no"
+               (ex.: pausas ocultas apos virgula/fermata). Nao conta passo de cursor para elas,
+               mas mantem o avanco normal da timeline de audio. */
+            var isHiddenObject = String(noteNode.getAttribute('print-object') || '').toLowerCase() === 'no';
+            if (!isHiddenObject) {
+              partCursorStarts.push(startSec);
+              measureCursors.push(startSec);
+            }
             timelineSec += durSec;
             lastStartSec = startSec;
           }
