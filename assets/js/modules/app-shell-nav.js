@@ -472,16 +472,10 @@
           return Promise.resolve(false);
         }
         var currentType = screen.orientation.type || (window.innerWidth > window.innerHeight ? 'landscape' : 'portrait');
+        /* Trava apenas a orientação atual sem forçar tela cheia */
         return screen.orientation.lock(currentType).then(function () {
           return true;
         }).catch(function () {
-          /* Alguns navegadores móveis exigem fullscreen para travar a orientação */
-          var docEl = document.documentElement;
-          if (!document.fullscreenElement && docEl && typeof docEl.requestFullscreen === 'function') {
-            return docEl.requestFullscreen().then(function () {
-              return screen.orientation.lock(currentType).then(function () { return true; }).catch(function () { return false; });
-            }).catch(function () { return false; });
-          }
           return false;
         });
       } catch (err) {
@@ -494,9 +488,6 @@
         if (screen && screen.orientation && typeof screen.orientation.unlock === 'function') {
           screen.orientation.unlock();
         }
-        if (document.fullscreenElement && typeof document.exitFullscreen === 'function') {
-          document.exitFullscreen().catch(function () { });
-        }
       } catch (err) { }
     }
 
@@ -504,18 +495,21 @@
       locked = !locked;
       document.documentElement.classList.toggle('gem-screen-locked', locked);
       document.body.classList.toggle('gem-screen-locked', locked);
-      setViewportMeta(locked ? VIEWPORT_LOCKED : VIEWPORT_UNLOCKED);
+      /* Mantém exatamente o zoom/posição que o usuário ajustou sem resetar a escala */
+      if (!locked) {
+        setViewportMeta(VIEWPORT_UNLOCKED);
+      }
       updateLockBtnUi();
 
       if (locked) {
         lockOrientationNow().then(function (orientOk) {
           showLockToast(orientOk
-            ? '🔒 Rotação e zoom travados'
-            : '🔒 Zoom travado (trave a rotação no menu do aparelho se necessário)');
+            ? '🔒 Tela e zoom travados na posição atual'
+            : '🔒 Zoom travado na posição atual');
         });
       } else {
         unlockOrientationNow();
-        showLockToast('🔓 Rotação e zoom liberados');
+        showLockToast('🔓 Tela e zoom liberados para ajuste');
       }
     });
 
