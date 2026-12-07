@@ -341,11 +341,39 @@
       return clone;
     }
 
+    function isHiddenRestEvent(ev) {
+      if (!ev || !ev.notes || ev.notes.length !== 1) return false;
+      var n0 = ev.notes[0];
+      if (!n0 || !n0.querySelector('rest')) return false;
+      return String(n0.getAttribute('print-object') || '').toLowerCase() === 'no';
+    }
+
     var finalNotes = [];
     if (voiceNum === '1' || !v2Timeline.length) {
-      /* Soprano / Tenor (ou compasso sem voice 2 separada): usa v1Timeline completo */
+      /* Soprano / Tenor (ou compasso sem voice 2 separada):
+         usa v1Timeline, mas quando v1 tem pausa oculta (print-object="no") e v2 contem
+         acordes/notas naquele intervalo (muito comum no Hinario 5 CCB, ex: Hino 1 Tenor M5-M7),
+         extrai a nota aguda (pickTop) de v2 naquele trecho. */
       for (var a = 0; a < v1Timeline.length; a++) {
         var ev1 = v1Timeline[a];
+        if (voiceNum === '1' && v2Timeline.length && isHiddenRestEvent(ev1) && ev1.dur > 0) {
+          var segStart = ev1.start;
+          var segEnd = ev1.start + ev1.dur;
+          var v2Covering = [];
+          for (var c2 = 0; c2 < v2Timeline.length; c2++) {
+            var e2 = v2Timeline[c2];
+            if (e2.isGrace) continue;
+            if (e2.start >= segStart && e2.start < segEnd && !isHiddenRestEvent(e2)) {
+              v2Covering.push(e2);
+            }
+          }
+          if (v2Covering.length) {
+            for (var vc = 0; vc < v2Covering.length; vc++) {
+              finalNotes.push(pickNoteFromGroup(v2Covering[vc].notes, true, keepLyrics, null));
+            }
+            continue;
+          }
+        }
         var matchingV2 = null;
         if (keepLyrics && v2Timeline.length) {
           for (var b = 0; b < v2Timeline.length; b++) {
@@ -359,7 +387,8 @@
       }
     } else {
       /* Contralto / Baixo em compasso com voice 2 parcial ou completa:
-         preenche toda a duracao do compasso usando v2 onde existe e caindo para v1 (nota grave) nos trechos de <forward>. */
+         preenche toda a duracao do compasso usando v2 onde existe (exceto pausa oculta)
+         e caindo para v1 (nota grave) nos trechos de <forward> ou pausa oculta. */
       var totalDur = 0;
       v1Timeline.forEach(function (e) { if (e.start + e.dur > totalDur) totalDur = e.start + e.dur; });
       v2Timeline.forEach(function (e) { if (e.start + e.dur > totalDur) totalDur = e.start + e.dur; });
@@ -376,7 +405,7 @@
             break;
           }
         }
-        if (ev2Match) {
+        if (ev2Match && !isHiddenRestEvent(ev2Match)) {
           finalNotes.push(pickNoteFromGroup(ev2Match.notes, false, keepLyrics, null));
           t += Math.max(1, ev2Match.dur);
           continue;
@@ -389,9 +418,14 @@
             break;
           }
         }
-        if (ev1Match) {
+        if (ev1Match && !isHiddenRestEvent(ev1Match)) {
           finalNotes.push(pickNoteFromGroup(ev1Match.notes, false, keepLyrics, null));
           t += Math.max(1, ev1Match.dur);
+          continue;
+        }
+        if (ev2Match) {
+          finalNotes.push(pickNoteFromGroup(ev2Match.notes, false, keepLyrics, null));
+          t += Math.max(1, ev2Match.dur);
           continue;
         }
         /* Se t caiu no meio de um evento anterior (ritmos cruzados), avanca para o proximo ponto disponivel */
