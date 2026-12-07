@@ -292,6 +292,12 @@
     maoEsquerda: false,
     somLeituraAtivo: true,
     somMetronomoAtivo: true,
+    mostrarNomeNotaAtiva: (function () {
+      try {
+        var saved = localStorage.getItem('msa_show_active_note_name');
+        return saved === null ? true : saved === '1';
+      } catch (e) { return true; }
+    })(),
     somGeralAtivo: true,
     batidasCompasso: 4,
     xmlDoc: null,
@@ -946,9 +952,10 @@
     if (typeof Soundfont === 'undefined' || !ctx) {
       return Promise.resolve(null);
     }
-    var url = 'https://gleitz.github.io/midi-js-soundfonts/MusyngKite/';
+    var url = './assets/soundfonts/MusyngKite/';
     return Soundfont.instrument(ctx, sfName, {
       from: url,
+      nameToUrl: function (n) { return url + n + '-mp3.js'; },
       destination: ctx.destination
     }).then(function (instObj) {
       loadedSoundfontCache[sfName] = instObj;
@@ -2756,7 +2763,62 @@
     ball.classList.add('pulsing');
   }
 
+  function updateFloatingActiveNoteLabel(ev) {
+    var container = document.getElementById('msaOsmdContainer');
+    if (!container) return;
+    var labelEl = document.getElementById('msaActiveNoteFloatingLabel');
+    if (!state.mostrarNomeNotaAtiva || !state.isPlaying || !ev || ev.isRest) {
+      if (labelEl) labelEl.style.display = 'none';
+      return;
+    }
+
+    var text = '';
+    if (state.modoLeitura === 'ritmica' || !ev.step || ev.pitchKey === 'unpitched') {
+      text = 'TÁ';
+    } else {
+      var baseName = ev.name || '';
+      var acc = '';
+      if (ev.alter === 1) acc = '♯';
+      else if (ev.alter === -1) acc = '♭';
+      else if (ev.pitchKey && ev.pitchKey.indexOf('#') >= 0) acc = '♯';
+      else if (ev.pitchKey && /b\d/.test(ev.pitchKey)) acc = '♭';
+      text = baseName + acc;
+    }
+    if (!text) {
+      if (labelEl) labelEl.style.display = 'none';
+      return;
+    }
+
+    if (!labelEl) {
+      labelEl = document.createElement('div');
+      labelEl.id = 'msaActiveNoteFloatingLabel';
+      labelEl.className = 'msa-active-note-floating-label';
+      if (getComputedStyle(container).position === 'static') {
+        container.style.position = 'relative';
+      }
+      container.appendChild(labelEl);
+    }
+
+    var anchorEl = container.querySelector('.msa-highlight-notehead') ||
+      (state.osmd && state.osmd.cursor ? state.osmd.cursor.cursorElement : null);
+    if (!anchorEl) {
+      labelEl.style.display = 'none';
+      return;
+    }
+
+    var cRect = container.getBoundingClientRect();
+    var aRect = anchorEl.getBoundingClientRect();
+    var centerX = (aRect.left + aRect.width / 2) - cRect.left + container.scrollLeft;
+    var topY = (aRect.top - cRect.top) + container.scrollTop - 8;
+
+    labelEl.textContent = text;
+    labelEl.style.left = Math.round(centerX) + 'px';
+    labelEl.style.top = Math.max(4, Math.round(topY)) + 'px';
+    labelEl.style.display = 'block';
+  }
+
   function updateNoteBadge(ev) {
+    updateFloatingActiveNoteLabel(ev);
     var nameEl = document.getElementById('msaNoteCurrentName');
     var labelEl = document.getElementById('msaNoteVoiceLabel');
     if (!nameEl) return;
@@ -3050,6 +3112,10 @@
     container.querySelectorAll('.msa-lyric-box-rect').forEach(function (el) {
       el.remove();
     });
+    if (clearOnly) {
+      var flt = document.getElementById('msaActiveNoteFloatingLabel');
+      if (flt) flt.style.display = 'none';
+    }
 
     if (clearOnly || !state.isPlaying || !state.osmd || !state.osmd.cursor || !state.osmd.cursor.cursorElement) {
       return;
@@ -3845,6 +3911,8 @@
       }
       if (chkLeft) chkLeft.checked = !!state.maoEsquerda;
       if (chkClick) chkClick.checked = !!state.somMetronomoAtivo;
+      var chkNoteName = document.getElementById('chkMsaShowNoteNameModal');
+      if (chkNoteName) chkNoteName.checked = !!state.mostrarNomeNotaAtiva;
       updateClefUi();
     }
 
@@ -3922,6 +3990,21 @@
     if (chkClickModal) {
       chkClickModal.addEventListener('change', function () {
         state.somMetronomoAtivo = !!this.checked;
+      });
+    }
+
+    var chkNoteNameModal = document.getElementById('chkMsaShowNoteNameModal');
+    if (chkNoteNameModal) {
+      chkNoteNameModal.checked = !!state.mostrarNomeNotaAtiva;
+      chkNoteNameModal.addEventListener('change', function () {
+        state.mostrarNomeNotaAtiva = !!this.checked;
+        try {
+          localStorage.setItem('msa_show_active_note_name', state.mostrarNomeNotaAtiva ? '1' : '0');
+        } catch (e) {}
+        if (!state.mostrarNomeNotaAtiva) {
+          var flt = document.getElementById('msaActiveNoteFloatingLabel');
+          if (flt) flt.style.display = 'none';
+        }
       });
     }
 

@@ -306,6 +306,12 @@
     var scoreBaselineMarkingBeatUnit = 'quarter';
     var scoreBeatsPerMeasure = 4;
     var scoreBeatType = 4;
+    var scoreKeyFifths = 0;
+    var firstFifthsEl = xmlDoc.querySelector('part attributes key fifths');
+    if (firstFifthsEl && firstFifthsEl.textContent) {
+      var parsedFifths = parseInt(firstFifthsEl.textContent, 10);
+      if (isFinite(parsedFifths)) scoreKeyFifths = parsedFifths;
+    }
     var scoreVerseCount = detectScoreVerseCount(xmlDoc);
     /* Mapa de andamento por compasso da 1a parte para manter todas as vozes sincronizadas. */
     var firstPartTempoByMeasure = {};
@@ -650,7 +656,8 @@
       baselineMarkingBpm: scoreBaselineMarkingBpm,
       baselineMarkingBeatUnit: scoreBaselineMarkingBeatUnit,
       beatsPerMeasure: scoreBeatsPerMeasure,
-      beatType: scoreBeatType
+      beatType: scoreBeatType,
+      keyFifths: scoreKeyFifths
     };
   }
 

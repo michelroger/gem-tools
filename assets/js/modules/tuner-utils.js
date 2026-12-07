@@ -3,39 +3,76 @@
   'use strict';
 
   var NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  var NOTE_NAMES_FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+  var TRANSPOSITION_SEMITONES = { C: 0, Bb: 2, Eb: 9, F: 7 };
+
+  function midiToFreqWithA4(midi, a4Hz) {
+    var ref = (typeof a4Hz === 'number' && isFinite(a4Hz) && a4Hz >= 415 && a4Hz <= 466) ? a4Hz : 440;
+    return ref * Math.pow(2, (midi - 69) / 12);
+  }
+
+  function centsFromFreqs(freq, targetFreq) {
+    if (!isFinite(freq) || !isFinite(targetFreq) || freq <= 0 || targetFreq <= 0) return 0;
+    return 1200 * (Math.log(freq / targetFreq) / Math.log(2));
+  }
+
+  function formatSignedCents(cents) {
+    if (!isFinite(cents)) return '-- cents';
+    var rounded = Math.round(cents);
+    if (rounded === 0) return '0 cents';
+    return (rounded > 0 ? '+' : '-') + Math.abs(rounded) + ' cents';
+  }
+
+  function transposeMidiForDisplay(midi, transposition) {
+    var delta = TRANSPOSITION_SEMITONES[String(transposition || 'C')] || 0;
+    return midi + delta;
+  }
+
+  function midiToName(midi, preferFlats) {
+    var idx = ((midi % 12) + 12) % 12;
+    var oct = Math.floor(midi / 12) - 1;
+    var list = preferFlats ? NOTE_NAMES_FLAT : NOTE_NAMES;
+    return list[idx] + String(oct);
+  }
+
+  function humanNoteLabel(noteName, preferFlats) {
+    var m = /^([A-G])([#b]?)(-?\d+)?$/.exec(String(noteName || '').trim());
+    if (!m) return String(noteName || '--');
+    var letter = m[1];
+    var acc = m[2] || '';
+    if (preferFlats && acc === '#') {
+      var sharpToFlat = { C: 'Db', D: 'Eb', F: 'Gb', G: 'Ab', A: 'Bb' };
+      if (sharpToFlat[letter]) {
+        letter = sharpToFlat[letter][0];
+        acc = 'b';
+      }
+    }
+    var map = { C: 'Dó', D: 'Ré', E: 'Mi', F: 'Fá', G: 'Sol', A: 'Lá', B: 'Si' };
+    var base = map[letter] || letter;
+    var accSym = acc === '#' ? '♯' : (acc === 'b' ? '♭' : '');
+    return base + accSym;
+  }
+
+  function statusFromCents(cents, toleranceCents, isStringInstrument) {
+    var tol = typeof toleranceCents === 'number' ? toleranceCents : 5;
+    if (Math.abs(cents) <= tol) {
+      return { mode: 'ok', text: 'Afinado ✓' };
+    }
+    if (cents < 0) {
+      return { mode: 'flat', text: isStringInstrument ? 'Baixo · Apertar ♯' : 'Baixo · Subir ♯' };
+    }
+    return { mode: 'sharp', text: isStringInstrument ? 'Alto · Afrouxar ♭' : 'Alto · Descer ♭' };
+  }
 
   function noteToMidi(noteName) {
-    var m = /^([A-G])(#?)(-?\d+)$/.exec(String(noteName || '').trim());
+    var m = /^([A-G])([#b]?)(-?\d+)$/.exec(String(noteName || '').trim());
     if (!m) return null;
     var key = m[1] + (m[2] || '');
     var octave = parseInt(m[3], 10);
     var index = NOTE_NAMES.indexOf(key);
+    if (index === -1) index = NOTE_NAMES_FLAT.indexOf(key);
     if (index === -1 || isNaN(octave)) return null;
     return (octave + 1) * 12 + index;
-  }
-
-  function midiToName(midi) {
-    var idx = ((midi % 12) + 12) % 12;
-    var oct = Math.floor(midi / 12) - 1;
-    return NOTE_NAMES[idx] + String(oct);
-  }
-
-  function humanNoteLabel(noteName) {
-    var m = /^([A-G])(#?)(-?\d+)?$/.exec(String(noteName || '').trim());
-    if (!m) return String(noteName || '--');
-    var letter = m[1];
-    var sharp = m[2] || '';
-    var map = {
-      C: 'Dó',
-      D: 'Ré',
-      E: 'Mi',
-      F: 'Fá',
-      G: 'Sol',
-      A: 'Lá',
-      B: 'Si'
-    };
-    var base = map[letter] || letter;
-    return base + sharp;
   }
 
   function humanNoteWithOctave(noteName) {
@@ -54,8 +91,9 @@
     };
   }
 
-  function freqToMidi(freq) {
-    return Math.round(69 + 12 * Math.log(freq / 440) / Math.log(2));
+  function freqToMidi(freq, a4Hz) {
+    var ref = (typeof a4Hz === 'number' && isFinite(a4Hz) && a4Hz >= 415 && a4Hz <= 466) ? a4Hz : 440;
+    return Math.round(69 + 12 * Math.log(freq / ref) / Math.log(2));
   }
 
   function median(values) {
@@ -278,5 +316,10 @@
   window.TunerUtils.analyzeFrequency = analyzeFrequency;
   window.TunerUtils.nextSmoothedFrequency = nextSmoothedFrequency;
   window.TunerUtils.pushWithLimit = pushWithLimit;
+  window.TunerUtils.midiToFreqWithA4 = midiToFreqWithA4;
+  window.TunerUtils.centsFromFreqs = centsFromFreqs;
+  window.TunerUtils.formatSignedCents = formatSignedCents;
+  window.TunerUtils.transposeMidiForDisplay = transposeMidiForDisplay;
+  window.TunerUtils.statusFromCents = statusFromCents;
   window.TunerUtils.noSignalPlaceholders = noSignalPlaceholders;
 })();

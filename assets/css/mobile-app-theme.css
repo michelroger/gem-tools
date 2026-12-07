@@ -1,0 +1,2424 @@
+/* ==========================================================================
+   GEM Tools — Identidade Própria "Conservatório Esmeralda & Marfim" (v2.10.0)
+   Layout profissional mobile-first com Top App Bar + Menu Hambúrguer Lateral.
+   ========================================================================== */
+
+:root {
+  --bg-top: #f6f4ee;
+  --bg: #f4f2ec;
+  --bg-accent: #ece9e0;
+  --bg-glow-1: transparent;
+  --bg-glow-2: transparent;
+
+  --card: #ffffff;
+  --card-border: rgba(20, 28, 24, 0.09);
+  --surface-muted: #f2f0ea;
+  --surface-hover: #e9e6dc;
+
+  --text: #161b18;
+  --text-soft: #5c6862;
+
+  /* Identidade única GEM Tools: Verde-Esmeralda Clássico + Ouro Sutil */
+  --accent: #0f5132;
+  --accent-hover: #0b3d26;
+  --accent-soft: rgba(15, 81, 50, 0.10);
+  --accent-border: rgba(15, 81, 50, 0.28);
+  --gold: #b8872a;
+  --gold-soft: rgba(184, 135, 42, 0.14);
+
+  --ink-strong: #0f5132;
+  --ink-on-strong: #ffffff;
+
+  --topbar-h: 58px;
+  --drawer-w: 272px;
+
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 18px;
+  --shadow-sm: 0 1px 2px rgba(15, 25, 20, 0.04);
+  --shadow: 0 6px 20px rgba(15, 25, 20, 0.06);
+  --shadow-md: 0 14px 36px rgba(15, 25, 20, 0.14);
+
+  --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+  --bottom-nav-safe-space: 24px;
+}
+
+html.theme-dark {
+  --bg-top: #0b0f0e;
+  --bg: #0b0f0e;
+  --bg-accent: #101614;
+  --card: #131a18;
+  --card-border: rgba(255, 255, 255, 0.08);
+  --surface-muted: #1a2320;
+  --surface-hover: #222e2a;
+
+  --text: #eef3f0;
+  --text-soft: #96a69e;
+
+  --accent: #2ea870;
+  --accent-hover: #38bd80;
+  --accent-soft: rgba(46, 168, 112, 0.16);
+  --accent-border: rgba(46, 168, 112, 0.38);
+  --gold: #e2b453;
+  --gold-soft: rgba(226, 180, 83, 0.16);
+
+  --ink-strong: #2ea870;
+  --ink-on-strong: #07120c;
+}
+
+/* Base nativa */
+html, body {
+  background: var(--bg) !important;
+  background-image: none !important;
+  font-family: var(--font) !important;
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+
+button, a, select, input, label {
+  touch-action: manipulation;
+}
+
+/* Oculta completamente a barra antiga de abas (#modeTabs) — substituída pelo Menu Hambúrguer Lateral */
+#modeTabs,
+.mode-tabs {
+  display: none !important;
+}
+
+/* ==========================================================================
+   TOP APP BAR (Fixa no topo, estilo app nativo profissional)
+   ========================================================================== */
+.gem-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--topbar-h) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 0.75rem 0 0.6rem;
+  background: rgba(255, 255, 255, 0.90);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid var(--card-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  z-index: 1300;
+}
+
+html.theme-dark .gem-topbar {
+  background: rgba(19, 26, 24, 0.90);
+}
+
+.gem-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.gem-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 480px) {
+  .gem-topbar {
+    padding: env(safe-area-inset-top, 0px) 0.45rem 0 0.35rem;
+    gap: 0.25rem;
+  }
+  .gem-hamburger-btn,
+  .gem-icon-btn {
+    width: 38px;
+    height: 38px;
+  }
+  .gem-brand-mark {
+    width: 30px;
+    height: 30px;
+  }
+  .gem-page-title {
+    font-size: 0.85rem;
+  }
+  .gem-quick-chip {
+    height: 34px;
+    padding: 0 0.5rem;
+    font-size: 0.74rem;
+    max-width: 110px;
+  }
+}
+
+.gem-hamburger-btn,
+.gem-icon-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.gem-hamburger-btn:hover,
+.gem-icon-btn:hover {
+  background: var(--surface-muted);
+}
+
+.gem-hamburger-btn:active,
+.gem-icon-btn:active {
+  transform: scale(0.93);
+}
+
+.gem-hamburger-btn svg,
+.gem-icon-btn svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 2.1;
+}
+
+.gem-brand-cluster {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.gem-brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--ink-on-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  box-shadow: 0 2px 8px rgba(15, 81, 50, 0.24);
+  position: relative;
+}
+
+.gem-brand-mark::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  pointer-events: none;
+}
+
+.gem-brand-mark svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.3;
+}
+
+.gem-brand-logo-wrap {
+  background: #ffffff !important;
+  padding: 2px;
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+}
+
+.gem-brand-logo-wrap::after {
+  display: none !important;
+}
+
+.gem-brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+}
+
+.gem-brand-mark-lg {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+.gem-brand-titles {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  min-width: 0;
+}
+
+.gem-brand-name {
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.gem-page-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gem-quick-chip {
+  height: 36px;
+  padding: 0 0.65rem 0 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--card-border);
+  background: var(--surface-muted);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  max-width: 150px;
+}
+
+.gem-quick-chip:hover {
+  background: var(--surface-hover);
+  border-color: var(--accent-border);
+}
+
+.gem-quick-chip:active {
+  transform: scale(0.96);
+}
+
+.gem-quick-chip span#gemQuickInstrumentLabel {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gem-quick-chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: 0 0 auto;
+}
+
+.gem-quick-chip svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0.65;
+  flex: 0 0 auto;
+}
+
+/* ==========================================================================
+   MENU HAMBÚRGUER LATERAL (App Drawer Mobile + Sidebar Desktop)
+   ========================================================================== */
+.gem-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 16, 13, 0.45);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  z-index: 1400;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.gem-drawer-backdrop.open {
+  opacity: 1;
+}
+
+.gem-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(var(--drawer-w), 84vw);
+  background: var(--card);
+  border-right: 1px solid var(--card-border);
+  box-shadow: var(--shadow-md);
+  z-index: 1450;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-104%);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.gem-drawer.open {
+  transform: translateX(0);
+}
+
+.gem-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 0.85rem 0.85rem 1rem;
+  border-bottom: 1px solid var(--card-border);
+}
+
+.gem-drawer-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.gem-drawer-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.gem-drawer-sub {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.gem-drawer-nav {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0.65rem 0.65rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.gem-drawer-group-label {
+  font-size: 0.67rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-soft);
+  padding: 0.85rem 0.65rem 0.3rem;
+}
+
+.gem-drawer-group-label:first-child {
+  padding-top: 0.25rem;
+}
+
+.gem-nav-item {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 0.88rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+
+.gem-nav-item svg {
+  width: 19px;
+  height: 19px;
+  color: var(--text-soft);
+  flex: 0 0 auto;
+  stroke-width: 2;
+}
+
+.gem-nav-item:hover {
+  background: var(--surface-muted);
+}
+
+.gem-nav-item:active {
+  transform: scale(0.98);
+}
+
+.gem-nav-item.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.gem-nav-item.active svg {
+  color: var(--accent);
+}
+
+/* Desktop/Tablet grande (>= 1120px): Sidebar fixa elegante (recolhível pelo hambúrguer) */
+@media (min-width: 1120px) {
+  body:not(.gem-sidebar-collapsed) .gem-drawer {
+    transform: translateX(0);
+    box-shadow: none;
+    top: var(--topbar-h);
+    z-index: 1200;
+  }
+  body:not(.gem-sidebar-collapsed) .gem-drawer-header {
+    display: none;
+  }
+  body:not(.gem-sidebar-collapsed) .container {
+    margin-left: var(--drawer-w) !important;
+    max-width: calc(100% - var(--drawer-w)) !important;
+  }
+  .gem-drawer-backdrop {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   CONTAINER PRINCIPAL E CARDS
+   ========================================================================== */
+.container {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: calc(var(--topbar-h) + env(safe-area-inset-top, 0px) + 0.7rem) 0.7rem 1.75rem !important;
+  gap: 0.7rem;
+  transition: margin-left 0.22s ease;
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding: calc(var(--topbar-h) + 1rem) 1.35rem 2rem !important;
+  }
+}
+
+body.show-bottom-nav .container,
+body.static-bottom-nav .container {
+  padding-bottom: 1.75rem !important;
+}
+
+.du-card,
+.player-section,
+.violin-section,
+.staff-section,
+.tuner-section,
+.metronome-section,
+.home-welcome-card,
+.home-suggested-card,
+.home-tip-card {
+  background: var(--card) !important;
+  border: 1px solid var(--card-border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+/* Splash Screen limpa com a identidade Esmeralda & Marfim */
+.splash-screen {
+  background: var(--bg) !important;
+  background-image: none !important;
+}
+
+.splash-content.du-card {
+  border-radius: 22px !important;
+  box-shadow: var(--shadow) !important;
+  padding: 2rem 1.75rem !important;
+}
+
+/* Barra de mensagem discreta */
+#messageBox.message-box {
+  width: 100%;
+  padding: 0.45rem 0.8rem !important;
+  border-radius: 11px !important;
+  background: var(--surface-muted) !important;
+  border: 1px solid var(--card-border) !important;
+  box-shadow: none !important;
+  min-height: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+#messageBox .instruction-text {
+  font-size: 0.8rem !important;
+  font-weight: 500 !important;
+  color: var(--text-soft) !important;
+}
+
+/* ==========================================================================
+   HOME (INÍCIO) — Identidade Própria
+   ========================================================================== */
+#homeSection {
+  width: 100%;
+  gap: 0.8rem !important;
+}
+
+.home-welcome-card {
+  padding: 1rem 1.1rem !important;
+}
+
+.home-welcome-header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.75rem !important;
+}
+
+.home-welcome-text {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+.home-title {
+  font-size: 1.02rem !important;
+  line-height: 1.25 !important;
+  word-break: break-word !important;
+}
+
+.home-subtitle {
+  font-size: 0.82rem !important;
+  line-height: 1.35 !important;
+}
+
+@media (max-width: 640px) {
+  .home-welcome-header {
+    display: grid !important;
+    grid-template-columns: auto 1fr !important;
+    align-items: center !important;
+    row-gap: 0.65rem !important;
+    column-gap: 0.65rem !important;
+  }
+  .home-welcome-header .home-avatar {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+  }
+  .home-welcome-header .home-student-toggle {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    justify-self: end !important;
+    min-height: 36px !important;
+  }
+  .home-welcome-header .home-welcome-text {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+  }
+}
+
+.home-avatar {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 13px !important;
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  border: 1px solid var(--accent-border) !important;
+}
+
+.home-progress-bar-fill {
+  background: var(--accent) !important;
+}
+
+.home-section-title {
+  font-size: 0.74rem !important;
+  font-weight: 800 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-soft) !important;
+  margin: 0.25rem 0 0.1rem 0.15rem !important;
+}
+
+.home-shortcuts-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0.65rem !important;
+}
+
+@media (min-width: 640px) {
+  .home-shortcuts-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (min-width: 900px) {
+  .home-shortcuts-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+.home-shortcut-card {
+  background: var(--card) !important;
+  background-image: none !important;
+  color: var(--text) !important;
+  border: 1px solid var(--card-border) !important;
+  border-radius: 15px !important;
+  padding: 0.9rem !important;
+  min-height: 94px !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+  justify-content: space-between !important;
+  box-shadow: var(--shadow-sm) !important;
+  transition: transform 0.13s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+.home-shortcut-card::before,
+.home-shortcut-card::after {
+  display: none !important;
+}
+
+.home-shortcut-card:hover {
+  border-color: var(--accent-border) !important;
+  box-shadow: var(--shadow) !important;
+  transform: translateY(-1px) !important;
+}
+
+.home-shortcut-card:active {
+  transform: scale(0.97) !important;
+}
+
+.home-shortcut-card .shortcut-icon {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 11px !important;
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-bottom: 0.45rem !important;
+}
+
+.home-shortcut-card[data-shortcut-mode="player"] .shortcut-icon {
+  background: var(--accent) !important;
+  color: var(--ink-on-strong) !important;
+}
+
+.home-shortcut-card .shortcut-icon svg {
+  width: 19px !important;
+  height: 19px !important;
+}
+
+.home-shortcut-card .shortcut-title {
+  font-size: 0.9rem !important;
+  font-weight: 700 !important;
+  color: var(--text) !important;
+}
+
+.home-shortcut-card .shortcut-desc {
+  font-size: 0.73rem !important;
+  color: var(--text-soft) !important;
+  opacity: 1 !important;
+}
+
+/* Correção do card Sugestão de Estudo no celular (evita espremer texto em 3 colunas) */
+.home-suggested-card {
+  padding: 1rem !important;
+}
+
+.home-suggested-inner {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.85rem !important;
+}
+
+.home-suggested-content {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+@media (max-width: 640px) {
+  .home-suggested-inner {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.75rem !important;
+  }
+  .home-suggested-inner .suggested-icon {
+    width: 38px !important;
+    height: 38px !important;
+  }
+  .home-suggested-inner .suggested-action-btn {
+    width: 100% !important;
+    min-height: 44px !important;
+    justify-content: center !important;
+  }
+  .home-progress-stats {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.2rem !important;
+  }
+}
+
+/* ==========================================================================
+   PLAYER — Botões Limpos, Vozes sem Corte e Foco na Partitura
+   ========================================================================== */
+#playerSection {
+  width: 100%;
+  padding: 0.85rem !important;
+}
+
+@media (max-width: 640px) {
+  #playerSection {
+    padding: 0.65rem 0.55rem !important;
+    border-radius: 14px !important;
+  }
+}
+
+#playerSection .hinos-field-label {
+  font-size: 0.68rem !important;
+  font-weight: 800 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-soft) !important;
+  margin-bottom: 0.25rem !important;
+}
+
+#playerSection .hinos-select,
+#playerSection .hinos-input,
+#playerSection input[type="text"],
+#playerSection select {
+  min-height: 40px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--card-border) !important;
+  background: var(--surface-muted) !important;
+  color: var(--text) !important;
+  font-size: 0.86rem !important;
+  font-weight: 600 !important;
+  padding: 0.4rem 0.7rem !important;
+}
+
+#playerSection input:focus,
+#playerSection select:focus {
+  border-color: var(--accent) !important;
+  background: var(--card) !important;
+  outline: none !important;
+  box-shadow: 0 0 0 3px var(--accent-soft) !important;
+}
+
+/* Vozes S / C / T / B: pílulas limpas SEM checkbox espremido cortando texto! */
+.player-voice-checks {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 0.28rem !important;
+  padding: 0.25rem !important;
+  border-radius: 11px !important;
+  background: var(--surface-muted) !important;
+  border: 1px solid var(--card-border) !important;
+}
+
+.player-voice-check {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 36px !important;
+  border-radius: 8px !important;
+  font-size: 0.75rem !important;
+  font-weight: 700 !important;
+  color: var(--text-soft) !important;
+  background: transparent !important;
+  cursor: pointer;
+  padding: 0.25rem 0.35rem !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease !important;
+  user-select: none;
+}
+
+/* Oculta visualmente o quadradinho do checkbox (mantém acessibilidade e eventos JS) */
+.player-voice-check input[type="checkbox"] {
+  position: absolute !important;
+  opacity: 0 !important;
+  width: 1px !important;
+  height: 1px !important;
+  pointer-events: none !important;
+}
+
+.player-voice-check:hover {
+  background: var(--surface-hover) !important;
+  color: var(--text) !important;
+}
+
+.player-voice-check:has(input:checked) {
+  background: var(--accent) !important;
+  color: var(--ink-on-strong) !important;
+  box-shadow: 0 2px 6px rgba(15, 81, 50, 0.22) !important;
+}
+
+/* Correção do bloco Acompanhamento do Aluno no celular (sem texto estourando a caixa) */
+#playerStudentControlsRow.player-student-controls-row {
+  height: auto !important;
+  min-height: 40px !important;
+  padding: 0.5rem 0.65rem !important;
+  gap: 0.5rem !important;
+  border-radius: 11px !important;
+  border: 1px solid var(--card-border) !important;
+  background: var(--surface-muted) !important;
+}
+
+.player-student-name-wrapper {
+  font-size: 0.8rem !important;
+  line-height: 1.3 !important;
+  color: var(--text) !important;
+  word-break: break-word !important;
+}
+
+@media (max-width: 640px) {
+  #playerStudentControlsContainer {
+    grid-column: 1 / -1 !important;
+  }
+  #playerStudentControlsRow.player-student-controls-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  .player-student-btn-group {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.4rem !important;
+    width: 100% !important;
+  }
+  .player-student-btn {
+    width: 100% !important;
+    min-height: 36px !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* Botões de transporte do Player: SEMPRE em 1 linha horizontal limpa no celular e desktop */
+.player-controls {
+  gap: 0.55rem !important;
+  padding: 0.5rem 0 !important;
+}
+
+.player-transport {
+  display: grid !important;
+  grid-template-columns: 1.45fr 1fr 1fr 1fr 1fr !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 0.4rem !important;
+  width: 100% !important;
+}
+
+@media (min-width: 640px) {
+  .player-transport {
+    display: flex !important;
+    width: auto !important;
+  }
+}
+
+.player-ctl-btn {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--card-border) !important;
+  background: var(--surface-muted) !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease !important;
+}
+
+@media (min-width: 640px) {
+  .player-ctl-btn {
+    width: 46px !important;
+  }
+  #btnPlayerPlay {
+    width: 60px !important;
+  }
+}
+
+.player-ctl-btn:hover:not(:disabled) {
+  background: var(--surface-hover) !important;
+  border-color: var(--accent-border) !important;
+}
+
+.player-ctl-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+#btnPlayerPlay {
+  min-width: 58px !important;
+  background: var(--accent) !important;
+  color: var(--ink-on-strong) !important;
+  border-color: transparent !important;
+  box-shadow: 0 3px 10px rgba(15, 81, 50, 0.26) !important;
+}
+
+#btnPlayerPlay:hover:not(:disabled) {
+  background: var(--accent-hover) !important;
+}
+
+#btnPlayerStop:not(:disabled) {
+  color: #c62828 !important;
+}
+
+/* Barra de ferramentas (Toggles) rolável horizontalmente no celular */
+.player-toggles {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.35rem !important;
+  overflow-x: auto !important;
+  flex-wrap: nowrap !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 0.15rem 0.05rem 0.25rem !important;
+  max-width: 100% !important;
+}
+
+.player-toggles::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 820px) {
+  .player-toggles {
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+  }
+}
+
+.player-toggle-btn {
+  flex: 0 0 auto !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--card-border) !important;
+  background: var(--card) !important;
+  color: var(--text-soft) !important;
+  box-shadow: none !important;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease !important;
+}
+
+.player-toggle-btn:hover {
+  background: var(--surface-muted) !important;
+  color: var(--text) !important;
+}
+
+.player-toggle-btn[aria-pressed="true"] {
+  background: var(--accent-soft) !important;
+  border-color: var(--accent-border) !important;
+  color: var(--accent) !important;
+}
+
+.msa-zoom-control {
+  flex: 0 0 auto !important;
+  min-height: 40px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--card-border) !important;
+  background: var(--surface-muted) !important;
+}
+
+.msa-zoom-control #playerZoomVal,
+.msa-zoom-control .text-primary {
+  color: var(--accent) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Timeline com cor da marca */
+.player-seek {
+  accent-color: var(--accent) !important;
+}
+
+.player-time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700 !important;
+  color: var(--text-soft) !important;
+}
+
+/* Área da Partitura */
+.player-score-host {
+  background: #ffffff !important;
+  border: 1px solid var(--card-border) !important;
+  border-radius: 14px !important;
+}
+
+@media (max-width: 640px) {
+  .player-score-host {
+    border-radius: 10px !important;
+    padding: 0.3rem 0.15rem !important;
+  }
+}
+
+/* Botões globais com identidade GEM Tools */
+.du-btn-primary {
+  background-color: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: var(--ink-on-strong) !important;
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+}
+
+.du-btn-primary:hover {
+  background-color: var(--accent-hover) !important;
+  border-color: var(--accent-hover) !important;
+}
+
+.du-btn-outline {
+  border-color: var(--card-border) !important;
+  border-radius: 10px !important;
+}
+
+/* ==========================================================================
+   AFINADOR PROFISSIONAL — Calibração A4, Transposição, Diapasão e Estabilidade
+   ========================================================================== */
+.tuner-pro-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-top: 0.7rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--card-border);
+}
+
+.tuner-pro-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.tuner-pro-label {
+  font-size: 0.67rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-soft);
+}
+
+.tuner-a4-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--surface-muted);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 0.15rem;
+}
+
+.tuner-mini-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: none;
+  background: var(--card);
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tuner-mini-btn:active {
+  transform: scale(0.93);
+}
+
+.tuner-a4-val {
+  min-width: 58px;
+  text-align: center;
+  font-size: 0.84rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.tuner-transp-pills {
+  display: inline-flex;
+  gap: 0.25rem;
+  background: var(--surface-muted);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 0.18rem;
+}
+
+.tuner-pill-btn {
+  min-height: 34px;
+  padding: 0.25rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.tuner-pill-btn.active {
+  background: var(--accent);
+  color: var(--ink-on-strong);
+}
+
+.tuner-drone-btn {
+  min-height: 38px;
+  padding: 0.35rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: var(--surface-muted);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+
+.tuner-drone-btn:active {
+  transform: scale(0.95);
+}
+
+.tuner-drone-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink-on-strong);
+  box-shadow: 0 2px 10px rgba(15, 81, 50, 0.28);
+}
+
+/* Harmoniza o visor da nota principal do afinador (substitui o verde-limão neon antigo) */
+.tuner-note-main-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.5rem !important;
+  padding: 1rem 1rem 1.15rem !important;
+  background: #141c24 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  transition: background-color 0.2s ease !important;
+}
+
+.tuner-note-main {
+  font-size: clamp(2.6rem, 10vw, 3.8rem) !important;
+  font-weight: 800 !important;
+  line-height: 1.05 !important;
+  color: #f8fafc !important;
+  text-align: center !important;
+  letter-spacing: -0.02em !important;
+}
+
+.tuner-shell.tuner-locked-ok .tuner-note-main-wrap {
+  background: #0f5132 !important;
+}
+
+.tuner-stability-track {
+  width: min(220px, 75%);
+  height: 6px;
+  margin: 0 !important;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.tuner-stability-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: #34d399;
+  transition: width 0.08s linear;
+}
+
+.tuner-shell.tuner-locked-ok {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow) !important;
+}
+
+/* ==========================================================================
+   DROPDOWN ELEGANTE CUSTOMIZADO (Bottom Sheet Mobile / Modal Limpo Desktop)
+   ========================================================================== */
+.gem-select-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.gem-native-select-hidden {
+  position: absolute !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+}
+
+.gem-select-trigger {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid var(--card-border);
+  background: var(--surface-muted);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 0.88rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.gem-select-trigger:hover {
+  background: var(--surface-hover);
+  border-color: var(--accent-border);
+}
+
+.gem-select-trigger:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.gem-select-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gem-select-chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--text-soft);
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gem-select-chevron svg {
+  width: 17px;
+  height: 17px;
+}
+
+.gem-select-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  background: rgba(10, 16, 13, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+}
+
+@media (min-width: 640px) {
+  .gem-select-overlay {
+    align-items: center;
+    padding: 1rem;
+  }
+}
+
+.gem-select-sheet {
+  width: 100%;
+  max-width: 460px;
+  max-height: 78vh;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 22px 22px 0 0;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (min-width: 640px) {
+  .gem-select-sheet {
+    border-radius: 18px;
+    max-height: 70vh;
+  }
+}
+
+.gem-select-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.05rem;
+  border-bottom: 1px solid var(--card-border);
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.gem-select-sheet-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: none;
+  background: var(--surface-muted);
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gem-select-sheet-list {
+  overflow-y: auto;
+  padding: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.gem-select-option {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 0.85rem;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 0.88rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.gem-select-option:hover {
+  background: var(--surface-muted);
+}
+
+.gem-select-option.selected {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.gem-select-option-check {
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: var(--accent);
+  flex: 0 0 auto;
+}
+
+/* Harmoniza badge roxo antigo do MSA com a identidade Esmeralda */
+#msaLeituraSection .du-badge-primary,
+#msaLeituraSection .bg-primary {
+  background-color: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: var(--ink-on-strong) !important;
+}
+
+/* Quadro flutuante de solfejo arrastável e com fundo branco vetorial nítido */
+#msaSolfejoBox,
+#playerSolfejoBox {
+  cursor: grab !important;
+  touch-action: none !important;
+  user-select: none !important;
+  background: #ffffff !important;
+  border: 1.5px solid rgba(15, 81, 50, 0.22) !important;
+  box-shadow: 0 10px 28px rgba(15, 25, 20, 0.16) !important;
+  border-radius: 16px !important;
+}
+
+/* Nome da nota em vermelho acima da nota ativa na Leitura e Solfejo (MSA) */
+.msa-active-note-floating-label {
+  position: absolute;
+  pointer-events: none;
+  z-index: 45;
+  transform: translate(-50%, -100%);
+  color: #dc2626;
+  font-family: var(--font);
+  font-size: 1rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  display: none;
+}
+
+#msaOsmdContainer .msa-highlight-notehead,
+#msaOsmdContainer .msa-highlight-notehead path {
+  fill: #dc2626 !important;
+  stroke: #dc2626 !important;
+}
+
+/* Modais como Bottom Sheet no celular */
+@media (max-width: 640px) {
+  .metronome-modal {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+  .metronome-modal .metronome-card,
+  .metronome-modal .settings-modal-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 86vh !important;
+    overflow-y: auto !important;
+    border-radius: 22px 22px 0 0 !important;
+    padding: 1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom, 0px)) !important;
+    margin: 0 !important;
+    border-bottom: none !important;
+  }
+}
+
+
+/* ============================================================================
+ * INSTRUMENTO DIGITAL INTERATIVO & DESAFIO DE DEDILHADO (v2.10.12)
+ * ============================================================================ */
+
+#violinSection {
+  max-width: 780px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 1.1rem 1rem 1.25rem !important;
+}
+
+#violinSection .violin-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--gem-ink, #1c2720);
+  margin: 0 0 0.75rem;
+  text-align: center;
+}
+
+/* Barra do Desafio */
+.digital-challenge-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+  padding: 0.8rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(15, 81, 50, 0.06), rgba(184, 135, 42, 0.08));
+  border: 1px solid rgba(15, 81, 50, 0.16);
+}
+
+.dcb-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.dcb-mode-pills {
+  display: inline-flex;
+  background: rgba(15, 81, 50, 0.08);
+  padding: 3px;
+  border-radius: 10px;
+  gap: 3px;
+}
+
+.dcb-pill {
+  border: none;
+  background: transparent;
+  color: var(--gem-ink-soft, #4b5c52);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.dcb-pill.active {
+  background: #0f5132;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 81, 50, 0.25);
+}
+
+.dcb-actions {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+.dcb-action-btn {
+  border: 1px solid rgba(15, 81, 50, 0.22);
+  background: #ffffff;
+  color: #0f5132;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.35rem 0.7rem;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.dcb-action-btn:hover {
+  background: #edf7f1;
+}
+
+.dcb-action-btn:active {
+  transform: scale(0.96);
+}
+
+.dcb-target-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  background: #ffffff;
+  border-radius: 13px;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid rgba(15, 81, 50, 0.12);
+}
+
+.dcb-target-badge {
+  min-width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #0f5132, #197449);
+  color: #ffffff;
+  font-size: 1.45rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(15, 81, 50, 0.25);
+  flex-shrink: 0;
+}
+
+.dcb-target-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.dcb-target-label {
+  font-size: 0.74rem;
+  color: var(--gem-muted, #64746b);
+  font-weight: 600;
+}
+
+.dcb-target-sub {
+  font-size: 0.9rem;
+  color: var(--gem-ink, #1c2720);
+  font-weight: 800;
+}
+
+/* Reset do container do board para o novo palco digital */
+.violin-board.di-digital-stage,
+.violin-board.di-strings-board {
+  display: block !important;
+  background: transparent !important;
+  padding: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Barra rápida de notas (modo Aprender) */
+.di-ref-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-bottom: 0.85rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 12px;
+  background: rgba(15, 81, 50, 0.05);
+  border: 1px solid rgba(15, 81, 50, 0.12);
+}
+
+.di-ref-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--gem-muted, #5c6b62);
+  margin-right: 0.25rem;
+}
+
+.di-ref-chip {
+  border: 1px solid rgba(15, 81, 50, 0.2);
+  background: #ffffff;
+  color: #0f5132;
+  font-weight: 800;
+  font-size: 0.8rem;
+  padding: 0.3rem 0.62rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.di-ref-chip:hover {
+  background: #0f5132;
+  color: #ffffff;
+}
+
+/* ============================================================================
+ * 1. ESPELHO DE CORDAS (VIOLINO / VIOLA / VIOLONCELO)
+ * ============================================================================ */
+.di-ebony-neck {
+  background: linear-gradient(180deg, #1b1817 0%, #2a2422 50%, #171413 100%);
+  border-radius: 18px;
+  padding: 0.85rem 0.75rem;
+  border: 2px solid #3c332f;
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5), 0 8px 20px rgba(0, 0, 0, 0.12);
+  overflow-x: auto;
+}
+
+.di-neck-header {
+  display: grid;
+  grid-template-columns: 56px repeat(5, minmax(56px, 1fr));
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+  align-items: center;
+}
+
+.di-neck-corner,
+.di-neck-pos {
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #d6ccc2;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.di-neck-pos.is-nut {
+  color: #f6e7c8;
+  border-right: 3px solid #f4efe6;
+  padding-right: 0.25rem;
+}
+
+.di-string-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px repeat(5, minmax(56px, 1fr));
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.35rem 0;
+}
+
+.di-string-wire {
+  position: absolute;
+  left: 58px;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: linear-gradient(180deg, #f3f4f6, #9ca3af);
+  border-radius: 99px;
+  pointer-events: none;
+  z-index: 1;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+}
+
+.di-string-gauge-0 .di-string-wire { height: 4px; }
+.di-string-gauge-1 .di-string-wire { height: 3.2px; }
+.di-string-gauge-2 .di-string-wire { height: 2.5px; }
+.di-string-gauge-3 .di-string-wire { height: 1.8px; }
+
+.di-string-name {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #f5ebd6;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 0.45rem 0.2rem;
+  z-index: 2;
+}
+
+.finger-cell.di-fret-btn {
+  position: relative;
+  z-index: 2;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 48px;
+  padding: 0.3rem 0.2rem !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #1c2720 !important;
+  border: 2px solid rgba(255, 255, 255, 0.25) !important;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35) !important;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.finger-cell.di-fret-btn.pos-0 {
+  background: #fef3c7 !important;
+  border-color: #d97706 !important;
+  color: #78350f !important;
+}
+
+.finger-cell.di-fret-btn .finger-note {
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.finger-cell.di-fret-btn .di-fret-finger {
+  font-size: 0.66rem;
+  font-weight: 700;
+  opacity: 0.72;
+}
+
+.finger-cell.di-fret-btn:active,
+.finger-cell.di-fret-btn.playing {
+  transform: scale(0.94) !important;
+  background: #0f5132 !important;
+  color: #ffffff !important;
+  border-color: #34d399 !important;
+}
+
+.finger-cell.di-fret-btn.highlight {
+  background: #b8872a !important;
+  color: #ffffff !important;
+  border-color: #fde68a !important;
+  box-shadow: 0 0 0 3px rgba(253, 230, 138, 0.55) !important;
+}
+
+/* ============================================================================
+ * 2. CHASSI DE METAIS E MADEIRAS
+ * ============================================================================ */
+.di-instrument-chassis {
+  border-radius: 18px;
+  padding: 1rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 8px 22px rgba(0, 0, 0, 0.1);
+}
+
+.di-chassis-trompete,
+.di-chassis-trompa,
+.di-chassis-tuba,
+.di-chassis-trombone,
+.di-ww-body-brass {
+  background: linear-gradient(145deg, #3a2d13 0%, #5e471c 45%, #2c210e 100%);
+  border: 2px solid #b8872a;
+  color: #fef9ec;
+}
+
+.di-ww-body-silver {
+  background: linear-gradient(145deg, #27313c 0%, #3d4b5a 50%, #1e2630 100%);
+  border: 2px solid #94a3b8;
+  color: #f8fafc;
+}
+
+.di-ww-body-ebony {
+  background: linear-gradient(145deg, #161618 0%, #27272a 50%, #111113 100%);
+  border: 2px solid #52525b;
+  color: #f4f4f5;
+}
+
+.di-ww-body-rosewood {
+  background: linear-gradient(145deg, #3b1915 0%, #5b2821 50%, #29100d 100%);
+  border: 2px solid #a15446;
+  color: #fef2f2;
+}
+
+.di-partial-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.di-row-caption {
+  font-size: 0.76rem;
+  font-weight: 700;
+  opacity: 0.88;
+}
+
+.di-partial-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.di-partial-btn {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.1);
+  color: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.35rem 0.65rem;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.di-partial-btn.active {
+  background: #f5d073;
+  color: #2b1f07;
+  border-color: #fde68a;
+  box-shadow: 0 2px 8px rgba(245, 208, 115, 0.35);
+}
+
+/* Pistões 3D (Trompete / Trompa / Tuba) */
+.di-valves-rack {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 1.25rem;
+  padding: 0.85rem 0.5rem 0.4rem;
+}
+
+.di-valve-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  padding: 0;
+  user-select: none;
+}
+
+.di-valve-cap {
+  width: 58px;
+  height: 16px;
+  border-radius: 99px;
+  background: radial-gradient(circle at 35% 30%, #fffdf5, #e6d5a7 60%, #b8872a 100%);
+  border: 2px solid #92671a;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
+  transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.di-valve-stem {
+  width: 14px;
+  height: 24px;
+  background: linear-gradient(90deg, #cbd5e1, #ffffff, #94a3b8);
+  transition: height 0.12s ease;
+}
+
+.di-valve-body {
+  width: 60px;
+  height: 66px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #b8872a, #f5d073 40%, #c89635 80%, #8a6116);
+  border: 2px solid #fde68a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.38);
+}
+
+.di-valve-num {
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: #2b1f07;
+}
+
+.di-valve-name {
+  margin-top: 0.45rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.di-valve-btn.pressed .di-valve-cap {
+  transform: translateY(14px);
+  background: radial-gradient(circle at 35% 30%, #a7f3d0, #10b981 65%, #047857 100%);
+  border-color: #6ee7b7;
+}
+
+.di-valve-btn.pressed .di-valve-stem {
+  height: 10px;
+}
+
+.di-valve-btn.pressed .di-valve-body {
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.6), 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+/* Trombone de Vara */
+.di-trombone-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.5rem 0.25rem;
+}
+
+.di-slide-rail {
+  position: relative;
+  height: 36px;
+  background: rgba(0, 0, 0, 0.28);
+  border-radius: 99px;
+  overflow: hidden;
+  border: 1px solid rgba(253, 230, 138, 0.35);
+}
+
+.di-slide-tube-fixed {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34%;
+  height: 12px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #e2e8f0, #94a3b8);
+}
+
+.di-slide-tube-moving {
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  margin-top: -11px;
+  width: 48%;
+  height: 22px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #fde68a, #d4a03a 55%, #8c6216);
+  border: 2px solid #fff3c4;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  transition: transform 0.16s ease;
+}
+
+.di-slide-range {
+  width: 100%;
+  accent-color: #f5d073;
+  cursor: pointer;
+}
+
+.di-slide-positions {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.35rem;
+}
+
+.di-slide-pos-btn {
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.1);
+  color: inherit;
+  font-weight: 800;
+  font-size: 0.85rem;
+  padding: 0.45rem 0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.di-slide-pos-btn.active {
+  background: #10b981;
+  color: #ffffff;
+  border-color: #6ee7b7;
+  transform: translateY(-2px);
+}
+
+/* Madeiras (Chaves / Orifícios Interativos) */
+.di-ww-tube {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  padding: 0.7rem 0.5rem;
+  background: rgba(0, 0, 0, 0.22);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.di-ww-hand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.di-ww-hand-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.8;
+}
+
+.di-ww-keys-row {
+  display: flex;
+  align-items: center;
+  gap: 0.48rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.di-ww-joint {
+  width: 3px;
+  height: 54px;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  border-radius: 99px;
+}
+
+.di-ww-key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 0.2rem;
+}
+
+.di-ww-hole {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+  transition: all 0.14s ease;
+}
+
+.di-ww-kind-thumb .di-ww-hole,
+.di-ww-kind-pinky .di-ww-hole,
+.di-ww-kind-side .di-ww-hole {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+
+.di-ww-key.closed .di-ww-hole {
+  background: radial-gradient(circle at 35% 30%, #6ee7b7, #10b981 60%, #047857 100%);
+  border-color: #d1fae5;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35), 0 4px 10px rgba(0, 0, 0, 0.35);
+  transform: scale(0.95);
+}
+
+.di-ww-klabel {
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+/* Visor de leitura e botão Soprar */
+.di-live-readout {
+  text-align: center;
+  font-size: 0.84rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.26);
+  color: #f8fafc;
+}
+
+.di-live-readout.is-matched,
+.di-live-readout.is-ready {
+  background: rgba(16, 185, 129, 0.22);
+  border: 1px solid rgba(110, 231, 183, 0.45);
+}
+
+.di-live-readout.is-invalid {
+  background: rgba(239, 68, 68, 0.24);
+  border: 1px solid rgba(252, 165, 165, 0.55);
+}
+
+.di-readout-hint {
+  opacity: 0.85;
+  font-size: 0.76rem;
+}
+
+.di-blow-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.di-clear-btn {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  color: inherit;
+  font-weight: 700;
+  font-size: 0.82rem;
+  padding: 0.6rem 0.95rem;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.di-blow-btn {
+  border: none;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.94rem;
+  padding: 0.68rem 1.5rem;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.38);
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+.di-blow-btn:hover {
+  filter: brightness(1.06);
+}
+
+.di-blow-btn:active,
+.di-blow-btn.blowing {
+  transform: scale(0.95);
+}
+
+/* ============================================================================
+ * 3. ÓRGÃO ELETRÔNICO CCB (TECLADO REALISTA)
+ * ============================================================================ */
+.di-organ-chassis {
+  background: linear-gradient(180deg, #2b1d14 0%, #3d281b 100%);
+  padding: 0.9rem 0.7rem 0.75rem;
+  border-radius: 18px;
+  border: 2px solid #6b442a;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+}
+
+.di-organ-keyboard {
+  position: relative;
+  height: 175px;
+  user-select: none;
+}
+
+.di-organ-whites {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  height: 100%;
+}
+
+.finger-cell.di-organ-white {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0 0.65rem !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f5f2ea 88%, #e2dcd0 100%) !important;
+  color: #1c2720 !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 0 0 10px 10px !important;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.22) !important;
+  cursor: pointer;
+  transition: transform 0.08s ease, background 0.12s ease;
+}
+
+.finger-cell.di-organ-white:active,
+.finger-cell.di-organ-white.playing {
+  transform: translateY(3px) !important;
+  background: linear-gradient(180deg, #d1fae5 0%, #a7f3d0 100%) !important;
+}
+
+.finger-cell.di-organ-white.di-hint-glow,
+.finger-cell.di-organ-white.highlight {
+  background: linear-gradient(180deg, #fef3c7 0%, #fcd34d 100%) !important;
+}
+
+.di-organ-finger {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(15, 81, 50, 0.12);
+  color: #0f5132;
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.di-organ-label {
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.di-organ-blacks {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60%;
+  pointer-events: none;
+}
+
+.di-organ-black {
+  position: absolute;
+  top: 0;
+  width: 9.5%;
+  height: 100%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  background: linear-gradient(180deg, #27272a 0%, #09090b 85%, #18181b 100%);
+  color: #e4e4e7;
+  border: 1px solid #3f3f46;
+  border-top: none;
+  border-radius: 0 0 7px 7px;
+  box-shadow: 0 5px 8px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 0.45rem;
+  font-size: 0.64rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.di-organ-black:active,
+.di-organ-black.playing {
+  transform: translateX(-50%) translateY(2px);
+  background: #0f5132;
+}
+
+/* ============================================================================
+ * 4. VOZ / SOLFEJO (PADS VOCAIS)
+ * ============================================================================ */
+.di-voice-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.5rem;
+}
+
+.finger-cell.di-voice-pad {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-height: 76px;
+  background: #ffffff !important;
+  color: #0f5132 !important;
+  border: 2px solid rgba(15, 81, 50, 0.2) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 3px 10px rgba(15, 81, 50, 0.08) !important;
+  cursor: pointer;
+}
+
+.finger-cell.di-voice-pad .finger-note {
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+
+.finger-cell.di-voice-pad .di-voice-sub {
+  font-size: 0.68rem;
+  font-weight: 600;
+  opacity: 0.68;
+}
+
+.finger-cell.di-voice-pad:active,
+.finger-cell.di-voice-pad.playing {
+  background: #0f5132 !important;
+  color: #ffffff !important;
+}
+
+.finger-cell.di-voice-pad.di-hint-glow,
+.finger-cell.di-voice-pad.highlight {
+  background: #fef3c7 !important;
+  border-color: #d97706 !important;
+}
+
+/* Responsivo mobile */
+@media (max-width: 600px) {
+  .di-valves-rack {
+    gap: 0.75rem;
+  }
+  .di-ww-joint {
+    width: 70%;
+    height: 2px;
+  }
+  .di-voice-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .di-organ-keyboard {
+    height: 150px;
+  }
+}
+
+/* Dark mode */
+[data-theme="dark"] .dcb-target-card,
+[data-theme="dark"] .dcb-action-btn,
+[data-theme="dark"] .di-ref-chip {
+  background: #1b2420;
+  color: #e6efe9;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+[data-theme="dark"] .dcb-target-sub {
+  color: #f0f7f2;
+}
+
+.dcb-free-badge {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #0f5132;
+  background: rgba(15, 81, 50, 0.1);
+  border: 1px solid rgba(15, 81, 50, 0.2);
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+}
+
+/* ============================================================================
+ * MODO OFFLINE (TOPBAR BADGE + PAINEL DE CONFIGURAÇÕES)
+ * ============================================================================ */
+.gem-offline-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #92400e;
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.gem-offline-badge.hidden {
+  display: none !important;
+}
+
+.offline-settings-box {
+  background: rgba(15, 81, 50, 0.05);
+  border: 1px solid rgba(15, 81, 50, 0.14);
+  border-radius: 14px;
+  padding: 0.8rem 0.9rem;
+}
+
+.offline-net-status,
+.offline-pack-summary {
+  font-size: 0.8rem;
+  margin: 0.2rem 0;
+  color: var(--gem-ink-soft, #3f4f45);
+}
+
+.offline-pack-summary {
+  font-weight: 700;
+  color: #0f5132;
+}
+
+.offline-progress-wrap {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(15, 81, 50, 0.12);
+  overflow: hidden;
+  margin: 0.45rem 0 0.25rem;
+}
+
+.offline-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0f5132, #10b981);
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+.offline-online-only-note {
+  font-size: 0.74rem;
+  color: var(--gem-muted, #64746b);
+  margin: 0.5rem 0 0;
+  line-height: 1.35;
+}
+
+.offline-required-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1.25rem 1rem;
+  border-radius: 12px;
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px dashed rgba(217, 119, 6, 0.45);
+}

@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.9.10';
+  const APP_VERSION = (typeof window !== 'undefined' && window.GEM_APP_VERSION) ? String(window.GEM_APP_VERSION) : '2.10.7';
   const APP_VERSION_LABEL = 'Beta';
   const THEME_STORAGE_KEY = 'orquestra-theme';
   /** MusicXML servido junto ao index (GitHub Pages ou servidor local). */
@@ -105,17 +105,17 @@
       emoji: '🎵',
       tipo: 'sopro',
       soundfont: 'flute',
-      descricao: 'Dedilhado de flauta doce/barroca — Dó a Si',
+      descricao: 'Flauta Transversal (Sistema Boehm) — Dó a Si',
       dedilhado: 'teclas',
       notas: ['do', 're', 'mi', 'fa', 'sol', 'la', 'si'],
       fingeringMap: {
-        do: 'E: 123 + p | D: 123',
-        re: 'E: 123 + p | D: 12',
-        mi: 'E: 123 + p | D: 1',
-        fa: 'E: 123 + p | D: -',
-        sol: 'E: 123 | D: -',
-        la: 'E: 12 | D: -',
-        si: 'E: 1 | D: -'
+        do: 'Pol + E123 | D123 + D4(C)',
+        re: 'Pol + E123 | D123',
+        mi: 'Pol + E123 | D12 + D4(Eb)',
+        fa: 'Pol + E123 | D1 + D4(Eb)',
+        sol: 'Pol + E123 | D4(Eb)',
+        la: 'Pol + E12 | D4(Eb)',
+        si: 'Pol + E1 | D4(Eb)'
       },
       freqBoard: [
         [261.63], [293.66], [329.63], [349.23], [392.00], [440.00], [493.88]
@@ -127,17 +127,17 @@
       emoji: '🎵',
       tipo: 'sopro',
       soundfont: 'clarinet',
-      descricao: 'Dedilhado de clarinete (registro base) — Dó a Si',
+      descricao: 'Clarinete Si♭ (Sistema Boehm) — Dó a Si',
       dedilhado: 'teclas',
       notas: ['do', 're', 'mi', 'fa', 'sol', 'la', 'si'],
       fingeringMap: {
-        do: 'polegar + E123 D123',
-        re: 'polegar + E123 D12',
-        mi: 'polegar + E123 D1',
-        fa: 'polegar + E123',
-        sol: 'polegar + E12',
-        la: 'polegar + E1',
-        si: 'polegar + chave A'
+        do: 'Pol + E123',
+        re: 'Pol + E12',
+        mi: 'Pol + E1',
+        fa: 'Pol',
+        sol: 'Aberto (0)',
+        la: 'Chave A',
+        si: 'Reg + Pol + E123 D123'
       },
       freqBoard: [
         [261.63], [293.66], [329.63], [349.23], [392.00], [440.00], [493.88]
@@ -238,17 +238,17 @@
       emoji: '🎺',
       tipo: 'metal',
       soundfont: 'french_horn',
-      descricao: 'Válvulas de trompa (F) — Dó a Si',
+      descricao: 'Trompa em Fá (Rotores 1·2·3) — Dó a Si',
       dedilhado: 'valvulas',
       notas: ['do', 're', 'mi', 'fa', 'sol', 'la', 'si'],
       fingeringMap: {
-        do: 'valvulas: 0',
-        re: 'valvulas: 1',
-        mi: 'valvulas: 1+2',
-        fa: 'valvulas: 0',
-        sol: 'valvulas: 2',
-        la: 'valvulas: 1',
-        si: 'valvulas: 2'
+        do: 'rotores: 0 (grave)',
+        re: 'rotor: 1 (grave)',
+        mi: 'rotores: 0 (médio)',
+        fa: 'rotor: 1 (médio)',
+        sol: 'rotores: 0 (agudo)',
+        la: 'rotores: 1+2 (agudo)',
+        si: 'rotor: 2 (agudo)'
       },
       freqBoard: [
         [261.63], [293.66], [329.63], [349.23], [392.00], [440.00], [493.88]
@@ -260,17 +260,17 @@
       emoji: '🎺',
       tipo: 'metal',
       soundfont: 'trombone',
-      descricao: 'Posições da vara (tenor) — Dó a Si',
+      descricao: 'Trombone Tenor — Vara (1ª a 7ª Posição)',
       dedilhado: 'posicoes',
       notas: ['do', 're', 'mi', 'fa', 'sol', 'la', 'si'],
       fingeringMap: {
-        do: 'vara: 6a pos.',
-        re: 'vara: 4a pos.',
-        mi: 'vara: 2a pos.',
-        fa: 'vara: 1a pos.',
-        sol: 'vara: 4a pos.',
-        la: 'vara: 2a pos.',
-        si: 'vara: 1a pos.'
+        do: 'vara: 6ª pos. (grave)',
+        re: 'vara: 4ª pos. (grave)',
+        mi: 'vara: 2ª pos. (grave)',
+        fa: 'vara: 1ª pos. (grave)',
+        sol: 'vara: 4ª pos. (médio)',
+        la: 'vara: 2ª pos. (médio)',
+        si: 'vara: 4ª pos. (agudo)'
       },
       freqBoard: [
         [130.81], [146.83], [164.81], [174.61], [196.00], [220.00], [246.94]
@@ -282,17 +282,17 @@
       emoji: '🎺',
       tipo: 'metal',
       soundfont: 'tuba',
-      descricao: 'Válvulas de tuba (Bb) — Dó a Si',
+      descricao: 'Tuba Si♭ (Leitura em Dó · Pistões 1·2·3)',
       dedilhado: 'valvulas',
       notas: ['do', 're', 'mi', 'fa', 'sol', 'la', 'si'],
       fingeringMap: {
-        do: 'valvulas: 1+3',
-        re: 'valvulas: 1+2',
-        mi: 'valvulas: 2',
-        fa: 'valvulas: 0',
-        sol: 'valvulas: 0',
-        la: 'valvulas: 1+2',
-        si: 'valvulas: 2'
+        do: 'pistões: 1+3 (grave)',
+        re: 'pistões: 1+2 (grave)',
+        mi: 'pistão: 2 (grave)',
+        fa: 'pistões: 0 (grave)',
+        sol: 'pistões: 1+2 (médio)',
+        la: 'pistão: 2 (médio)',
+        si: 'pistões: 1+2+3 (médio)'
       },
       freqBoard: [
         [65.41], [73.42], [82.41], [87.31], [98.00], [110.00], [123.47]
@@ -4663,9 +4663,10 @@
       return instrumentLoadPromises[instrumentId];
     }
 
-    var soundfontUrl = inst.soundfontUrl || 'https://gleitz.github.io/midi-js-soundfonts/MusyngKite/';
+    var soundfontUrl = inst.soundfontUrl || './assets/soundfonts/MusyngKite/';
     instrumentLoadPromises[instrumentId] = Soundfont.instrument(ctx, inst.soundfont, {
       from: soundfontUrl,
+      nameToUrl: function (sfName) { return soundfontUrl + sfName + '-mp3.js'; },
       destination: getInstrumentShapingDestination(ctx, instrumentId) || ensureAudioOutputBus(ctx) || ctx.destination
     }).then(function (loadedInst) {
       return loadedInst;
@@ -5225,6 +5226,56 @@
     var mascot = document.getElementById('mascot');
     if (mascot) mascot.textContent = currentInstrument.emoji || '🎻';
 
+    // Usa o módulo de Instrumento Digital Interativo quando disponível
+    if (window.DigitalInstrumentPad && typeof window.DigitalInstrumentPad.render === 'function') {
+      window.DigitalInstrumentPad.render(board, currentInstrument, {
+        mode: currentMode,
+        target: challengeTarget,
+        getNoteName: function (nid) { return getNoteNameInKey(nid, currentKey); },
+        callbacks: {
+          playNote: function (noteId, freqHz, stringKey, position, evaluateChallenge) {
+            playNoteSound(noteId, freqHz);
+            if (evaluateChallenge) {
+              onNoteEnd(noteId, freqHz, stringKey, position);
+            } else {
+              var noteName = getNoteNameInKey(noteId, currentKey);
+              var disp = document.getElementById('currentNoteDisplay');
+              if (disp) disp.textContent = noteName;
+              setMessage('Esta é a nota ' + noteName + '.');
+            }
+          },
+          replayTarget: function () {
+            if (challengeTarget) {
+              playNoteSound(challengeTarget.id, challengeTarget.freq);
+            }
+          },
+          highlightTarget: function (target) {
+            highlightViolinCellByTarget(target);
+          },
+          onInvalidFingering: function () {
+            playGameSfx('wrong');
+          },
+          onSubModeChange: function (sub) {
+            clearViolinHighlight();
+            if (challengeTimeout) clearTimeout(challengeTimeout);
+            createViolinBoard();
+            if (sub === 'ear') {
+              totalChallenges = 0;
+              score = 0;
+              updateProgress();
+              startChallenge();
+            } else {
+              challengeTarget = null;
+              var disp = document.getElementById('currentNoteDisplay');
+              if (disp) disp.textContent = '\u00A0';
+              setMessage('Modo Dedilhado Livre: toque à vontade no ' + currentInstrument.nome + ' digital.');
+            }
+          }
+        }
+      });
+      return;
+    }
+
     // Instrumentos de corda: grade de cordas × posições
     if (currentInstrument.tipo === 'corda' && CORDAS.length > 0 && FINGERBOARD.length > 0) {
       board.style.gridTemplateColumns = '40px ' + '1fr '.repeat(5);
@@ -5317,6 +5368,15 @@
     else if (currentMode === 'player') instMsgSuffix = '';
     if (currentMode !== 'player') {
       setMessage('Instrumento: ' + inst.nome + '. ' + instMsgSuffix);
+    }
+    if (currentMode === 'challenge') {
+      var isFreeNow = window.DigitalInstrumentPad && typeof window.DigitalInstrumentPad.isFreePlayingMode === 'function' && window.DigitalInstrumentPad.isFreePlayingMode();
+      if (!isFreeNow) {
+        startChallenge();
+      } else {
+        challengeTarget = null;
+        setMessage('Modo Dedilhado Livre: toque à vontade no ' + inst.nome + ' digital.');
+      }
     }
     if (currentMode === 'hinos') {
       syncHinosAfinaçãoFromInstrument(inst);
@@ -5539,6 +5599,97 @@
     return window.TunerUtils.presetTargetForFreq(freq, notes, tunerNoteToMidi, midiToFreq);
   }
 
+  var tunerA4Hz = 440;
+  var tunerTransposition = 'C';
+  var tunerPreferFlats = true;
+  var tunerDroneNodes = null;
+  var tunerDroneNote = '';
+  var tunerStableFrames = 0;
+
+  function tunerMidiToFreq(midi) {
+    if (window.TunerUtils && typeof window.TunerUtils.midiToFreqWithA4 === 'function') {
+      return window.TunerUtils.midiToFreqWithA4(midi, tunerA4Hz);
+    }
+    return tunerA4Hz * Math.pow(2, (midi - 69) / 12);
+  }
+
+  function isTunerStringPreset(presetId) {
+    return presetId === 'violino' || presetId === 'viola' || presetId === 'violoncelo' || presetId === 'contrabaixo';
+  }
+
+  function stopTunerDrone() {
+    if (tunerDroneNodes) {
+      try {
+        var ctx = tunerDroneNodes.ctx;
+        var now = ctx ? ctx.currentTime : 0;
+        if (tunerDroneNodes.gain) {
+          tunerDroneNodes.gain.gain.cancelScheduledValues(now);
+          tunerDroneNodes.gain.gain.setValueAtTime(tunerDroneNodes.gain.gain.value || 0.001, now);
+          tunerDroneNodes.gain.gain.linearRampToValueAtTime(0.0001, now + 0.06);
+        }
+        if (tunerDroneNodes.osc1) tunerDroneNodes.osc1.stop(now + 0.07);
+        if (tunerDroneNodes.osc2) tunerDroneNodes.osc2.stop(now + 0.07);
+      } catch (eDr) { }
+      tunerDroneNodes = null;
+    }
+    tunerDroneNote = '';
+    document.querySelectorAll('.tuner-drone-btn.active').forEach(function (b) {
+      b.classList.remove('active');
+      b.setAttribute('aria-pressed', 'false');
+    });
+  }
+
+  function toggleTunerDrone(noteKey, freqHz) {
+    if (tunerDroneNote === noteKey) {
+      stopTunerDrone();
+      return;
+    }
+    stopTunerDrone();
+    var ctx = getAudioContext();
+    if (!ctx || !isFinite(freqHz) || freqHz <= 0) return;
+    if (ctx.state === 'suspended') ctx.resume();
+
+    try {
+      var now = ctx.currentTime;
+      var osc1 = ctx.createOscillator();
+      var osc2 = ctx.createOscillator();
+      var filter = ctx.createBiquadFilter();
+      var gain = ctx.createGain();
+      var g2 = ctx.createGain();
+
+      /* Timbre puro e agradavel de diapasao/orgao suave (fundamental + 2o harmonico sutil) */
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(freqHz, now);
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(freqHz * 2, now);
+      g2.gain.setValueAtTime(0.14, now);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(Math.min(3200, freqHz * 4), now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.24, now + 0.06);
+
+      osc1.connect(filter);
+      osc2.connect(g2);
+      g2.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+
+      tunerDroneNodes = { ctx: ctx, osc1: osc1, osc2: osc2, gain: gain };
+      tunerDroneNote = noteKey;
+
+      document.querySelectorAll('.tuner-drone-btn').forEach(function (b) {
+        var on = b.dataset.droneKey === noteKey;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    } catch (eStartDr) { }
+  }
+
   function renderTunerPresetDynamicInfo() {
     var sel = document.getElementById('tunerInstrumentSelect');
     var listEl = document.getElementById('tunerPresetDynamicList');
@@ -5546,21 +5697,25 @@
     var presetId = sel.value || 'chromatic';
     var notes = TUNER_PRESETS[presetId] || [];
     listEl.innerHTML = '';
-    if (!notes.length) {
-      var empty = document.createElement('span');
-      empty.className = 'tuner-preset-dynamic-empty';
-      empty.textContent = 'Modo cromático: qualquer nota é válida.';
-      listEl.appendChild(empty);
-      return;
-    }
-    notes.forEach(function (noteName) {
-      var hz = window.TunerUtils.noteFrequency(noteName, tunerNoteToMidi, midiToFreq);
+
+    var droneList = notes.length ? notes : ['A4', 'Bb4', 'C4', 'G3'];
+    droneList.forEach(function (noteName) {
+      var hz = window.TunerUtils.noteFrequency(noteName, tunerNoteToMidi, tunerMidiToFreq);
       if (hz === null) return;
-      var chip = document.createElement('span');
-      chip.className = 'tuner-preset-dynamic-item du-badge du-badge-outline';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tuner-preset-dynamic-item tuner-drone-btn';
+      btn.dataset.droneKey = noteName;
+      btn.setAttribute('aria-pressed', tunerDroneNote === noteName ? 'true' : 'false');
+      if (tunerDroneNote === noteName) btn.classList.add('active');
+      var labelHuman = window.TunerUtils.humanNoteLabel(noteName, tunerPreferFlats);
       var hzText = window.TunerUtils.formatHz(hz, 1);
-      chip.textContent = noteName + ' \u00b7 ' + hzText;
-      listEl.appendChild(chip);
+      btn.textContent = '🔊 ' + labelHuman + ' · ' + hzText;
+      btn.title = 'Tocar/parar diapasão de referência ' + labelHuman + ' (' + hzText + ')';
+      btn.addEventListener('click', function () {
+        toggleTunerDrone(noteName, hz);
+      });
+      listEl.appendChild(btn);
     });
   }
 
@@ -5788,38 +5943,67 @@
   }
 
   function updateTunerUI(freq) {
+    var freqToMidiA4 = function (f) { return window.TunerUtils.freqToMidi(f, tunerA4Hz); };
+    var midiToNamePref = function (m) { return window.TunerUtils.midiToName(m, tunerPreferFlats); };
     var analysis = window.TunerUtils.analyzeFrequency(freq, {
-      freqToMidi: tunerFreqToMidi,
-      midiToFreq: midiToFreq,
-      midiToName: tunerMidiToName,
-      presetTargetForFreq: tunerPresetTargetForFreq
+      freqToMidi: freqToMidiA4,
+      midiToFreq: tunerMidiToFreq,
+      midiToName: midiToNamePref,
+      presetTargetForFreq: function (f) {
+        var sel = document.getElementById('tunerInstrumentSelect');
+        var presetId = sel ? (sel.value || 'chromatic') : 'chromatic';
+        var notes = TUNER_PRESETS[presetId] || [];
+        if (!notes.length) return null;
+        return window.TunerUtils.presetTargetForFreq(f, notes, tunerNoteToMidi, tunerMidiToFreq);
+      }
     });
     var targetFreq = analysis.targetFreq;
-    var deviationHz = analysis.deviationHz;
-    var noteName = analysis.noteName;
+    var cents = window.TunerUtils.centsFromFreqs(freq, targetFreq);
+    var displayMidi = window.TunerUtils.transposeMidiForDisplay(analysis.midi, tunerTransposition);
+    var displayNoteName = window.TunerUtils.midiToName(displayMidi, tunerPreferFlats);
+    var displayLabel = window.TunerUtils.humanNoteLabel(displayNoteName, tunerPreferFlats);
+
+    var selInst = document.getElementById('tunerInstrumentSelect');
+    var presetIdCur = selInst ? (selInst.value || 'chromatic') : 'chromatic';
+    var isStr = isTunerStringPreset(presetIdCur);
 
     var noteEl = document.getElementById('tunerDetectedNote');
     var statusEl = document.getElementById('tunerStatus');
     var fEl = document.getElementById('tunerFreqValue');
     var tEl = document.getElementById('tunerTargetValue');
     var cEl = document.getElementById('tunerCentsValue');
-    window.UiCoreModule.setText(noteEl, tunerHumanNoteLabel(noteName));
+    var stabEl = document.getElementById('tunerStabilityFill');
+    var shellEl = document.querySelector('#tunerSection .tuner-shell');
+
+    window.UiCoreModule.setText(noteEl, displayLabel);
     if (fEl) fEl.textContent = window.TunerUtils.formatHz(freq, 2);
     if (tEl) tEl.textContent = window.TunerUtils.formatHz(targetFreq, 2);
     if (cEl) {
-      cEl.textContent = window.TunerUtils.formatSignedHz(deviationHz, 1);
+      cEl.textContent = window.TunerUtils.formatSignedCents(cents);
     }
-    tunerLastCents = deviationHz;
-    tunerLastNote = noteName;
+
+    var statusInfo = window.TunerUtils.statusFromCents(cents, 5, isStr);
+    if (statusInfo.mode === 'ok') {
+      tunerStableFrames = Math.min(20, tunerStableFrames + 1);
+    } else {
+      tunerStableFrames = Math.max(0, tunerStableFrames - 2);
+    }
+    var stabPct = Math.round((tunerStableFrames / 16) * 100);
+    if (stabEl) stabEl.style.width = stabPct + '%';
+    if (shellEl) shellEl.classList.toggle('tuner-locked-ok', stabPct >= 90);
+
+    /* Converte cents (-50..+50) na escala visual do gauge existente (-10..+10) */
+    var gaugeVal = Math.max(-12, Math.min(12, cents / 4.2));
+    tunerLastCents = gaugeVal;
+    tunerLastNote = displayNoteName;
     tunerLastTargetFreq = targetFreq;
     tunerLastFreq = freq;
     if (statusEl) {
-      var statusInfo = window.TunerUtils.statusFromDeviation(deviationHz, 0.8);
       window.UiCoreModule.replaceStatusClasses(statusEl, ['ok', 'flat', 'sharp'], statusInfo.mode);
       tunerLastStatus = statusInfo.mode;
       statusEl.textContent = statusInfo.text;
     }
-    drawTunerGauge(deviationHz, tunerLastStatus);
+    drawTunerGauge(gaugeVal, tunerLastStatus);
   }
 
   function tunerLoop() {
@@ -5997,6 +6181,12 @@
     tunerData = null;
     tunerFreqData = null;
     var st = document.getElementById('tunerStatus');
+    stopTunerDrone();
+    tunerStableFrames = 0;
+    var stabStop = document.getElementById('tunerStabilityFill');
+    if (stabStop) stabStop.style.width = '0%';
+    var shellStop = document.querySelector('#tunerSection .tuner-shell');
+    if (shellStop) shellStop.classList.remove('tuner-locked-ok');
     if (st) {
       st.classList.remove('ok', 'flat', 'sharp');
       st.textContent = 'Microfone parado';
@@ -6042,6 +6232,12 @@
       tunerLoop();
     }).catch(function () {
       var st = document.getElementById('tunerStatus');
+    stopTunerDrone();
+    tunerStableFrames = 0;
+    var stabStop = document.getElementById('tunerStabilityFill');
+    if (stabStop) stabStop.style.width = '0%';
+    var shellStop = document.querySelector('#tunerSection .tuner-shell');
+    if (shellStop) shellStop.classList.remove('tuner-locked-ok');
       if (st) st.textContent = 'Permissão do microfone bloqueada';
       setMessage('Não foi possível acessar o microfone para o afinador.');
       setTunerMicDeniedVisible(true);
@@ -6243,11 +6439,23 @@
               var r = el.getBoundingClientRect();
               if (!r || r.width < 2 || r.height < 2) continue;
 
+              var headEl = el.querySelector('.vf-notehead, path.vf-notehead, [class*="notehead"]');
+              var hr = headEl && headEl.getBoundingClientRect ? headEl.getBoundingClientRect() : null;
+              var useHead = !!(hr && hr.width >= 3 && hr.height >= 3);
+              var cx = useHead ? (hr.left + hr.width * 0.5) : (r.left + r.width * 0.5);
+              var cy = useHead ? (hr.top + hr.height * 0.5) : (r.top + r.height * 0.5);
+              var headPx = useHead ? Math.max(hr.width, hr.height) : Math.min(16, Math.max(9, r.width));
+              var noteTop = useHead ? Math.max(r.top, hr.top - 26) : r.top;
+              var noteBottom = useHead ? (hr.top + hr.height) : (r.top + r.height);
+
               placements.push({
-                cx: r.left + r.width * 0.5,
-                noteBottom: r.top + r.height,
+                cx: cx,
+                cy: cy,
+                noteTop: noteTop,
+                noteBottom: noteBottom,
                 midi: midi,
-                dPx: Math.max(r.width, r.height)
+                shortStr: shortStr,
+                dPx: headPx
               });
             }
           }
@@ -6303,6 +6511,8 @@
       var rr = usableNodes[pi].rect;
       placements.push({
         cx: rr.left + rr.width * 0.5,
+        cy: rr.top + rr.height * 0.5,
+        noteTop: rr.top,
         noteBottom: rr.top + rr.height,
         midi: ev.midi,
         dPx: Math.max(rr.width, rr.height)
@@ -6323,14 +6533,14 @@
     for (i = 1; i < arr.length; i++) {
       var a = arr[i - 1];
       var b = arr[i];
-      var ay = a.noteBottom != null ? a.noteBottom : a.cy;
-      var by = b.noteBottom != null ? b.noteBottom : b.cy;
+      var ay = a.noteTop != null ? a.noteTop : (a.noteBottom != null ? a.noteBottom : a.cy);
+      var by = b.noteTop != null ? b.noteTop : (b.noteBottom != null ? b.noteBottom : b.cy);
       var dy = Math.abs(by - ay);
       var dx = b.cx - a.cx;
-      if (dy < 11 && dx < 36 && dx >= -3) {
+      if (dy < 16 && dx < 28 && dx >= -3) {
         run++;
-        b.cyNudgePx = run % 2 === 1 ? -4 : 4;
-        b.fontMult = 0.74;
+        b.cyNudgePx = run % 2 === 1 ? 11 : 0;
+        b.fontMult = 0.88;
       } else {
         run = 0;
       }
@@ -6639,44 +6849,58 @@
     layer.setAttribute('id', 'gem-player-note-labels');
     layer.setAttribute('pointer-events', 'none');
     var ns = 'http://www.w3.org/2000/svg';
+    var preferFlats = !!(playerScoreData && typeof playerScoreData.keyFifths === 'number' && playerScoreData.keyFifths < 0);
     var pi;
     for (pi = 0; pi < placements.length; pi++) {
       var pl = placements[pi];
-      if (!pl || pl.midi == null) continue;
+      if (!pl || (pl.midi == null && !pl.shortStr)) continue;
 
-      var rawLabel = tunerHumanNoteLabel(tunerMidiToName(pl.midi));
+      var rawMidiName = null;
+      if (pl.shortStr && /^[A-G][#b]?-?\d+$/.test(String(pl.shortStr).trim())) {
+        rawMidiName = String(pl.shortStr).trim();
+      } else {
+        rawMidiName = (window.TunerUtils && typeof window.TunerUtils.midiToName === 'function')
+          ? window.TunerUtils.midiToName(pl.midi, preferFlats)
+          : tunerMidiToName(pl.midi);
+      }
+      var rawLabel = (window.TunerUtils && typeof window.TunerUtils.humanNoteLabel === 'function')
+        ? window.TunerUtils.humanNoteLabel(rawMidiName, preferFlats && !pl.shortStr)
+        : tunerHumanNoteLabel(rawMidiName);
       if (!rawLabel) continue;
-      var shortLabel = rawLabel.replace('♯', '#').replace('♭', 'b');
+      var shortLabel = rawLabel;
       if (shortLabel.length > 5) shortLabel = shortLabel.slice(0, 5);
 
-      var dPx = Math.max(10, pl.dPx != null && isFinite(pl.dPx) ? pl.dPx : 14);
-      var fontMult = (pl.fontMult != null && isFinite(pl.fontMult) ? pl.fontMult : 1) * (shortLabel.length > 2 ? 0.84 : 1);
-      var fontPx = Math.max(5.2, Math.min(12, dPx * 0.34 * fontMult));
-      var noteBottom =
-        pl.noteBottom != null && isFinite(pl.noteBottom) ? pl.noteBottom : pl.cy + dPx * 0.35;
-      var gapPx = 1.5 + fontPx * 0.1;
+      var headPx = Math.max(9, Math.min(18, pl.dPx != null && isFinite(pl.dPx) ? pl.dPx : 11));
+      var fontMult = (pl.fontMult != null && isFinite(pl.fontMult) ? pl.fontMult : 1) * (shortLabel.length > 3 ? 0.90 : 1);
+      var fontPx = Math.max(9.0, Math.min(14, headPx * 0.96 * fontMult));
+      var noteTop =
+        pl.noteTop != null && isFinite(pl.noteTop)
+          ? pl.noteTop
+          : (pl.cy != null && isFinite(pl.cy) ? (pl.cy - headPx * 0.5) : (pl.noteBottom - headPx));
+      if (!isFinite(noteTop)) continue;
+      var gapPx = 4;
       var nudge = pl.cyNudgePx || 0;
-      var cyScreen = noteBottom + gapPx + nudge;
+      var cyScreen = noteTop - gapPx - Math.abs(nudge);
       var p = playerClientToSvgPoint(svg, pl.cx, cyScreen);
       if (!p || !isFinite(p.x) || !isFinite(p.y)) continue;
 
-      var strokeW = Math.max(0.7, fontPx * 0.15);
-      var letterSp = shortLabel.length > 3 ? '-0.06em' : '-0.03em';
+      var strokeW = Math.max(2.2, fontPx * 0.28);
+      var letterSp = shortLabel.length > 3 ? '-0.04em' : '-0.01em';
       var text = document.createElementNS(ns, 'text');
       text.setAttribute('x', String(Math.round(p.x * 100) / 100));
       text.setAttribute('y', String(Math.round(p.y * 100) / 100));
       text.setAttribute('text-anchor', 'middle');
-      text.setAttribute('dominant-baseline', 'hanging');
-      text.setAttribute('fill', '#ffffff');
+      text.setAttribute('dominant-baseline', 'auto');
+      text.setAttribute('fill', '#dc2626');
       text.setAttribute(
         'style',
-        'font-family: Nunito, "Segoe UI", system-ui, sans-serif; font-weight: 800; font-size: ' +
-        fontPx +
+        'font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif; font-weight: 800; font-size: ' +
+        fontPx.toFixed(2) +
         'px; letter-spacing: ' +
         letterSp +
-        '; paint-order: stroke fill; stroke: #e87328; stroke-width: ' +
-        strokeW +
-        'px; filter: drop-shadow(0 0 1.5px rgba(232,115,40,0.95)) drop-shadow(0 1px 2px rgba(160,70,10,0.35));'
+        '; paint-order: stroke fill; stroke: #ffffff; stroke-width: ' +
+        strokeW.toFixed(2) +
+        'px; stroke-linejoin: round;'
       );
       text.textContent = shortLabel;
       layer.appendChild(text);
@@ -9505,13 +9729,21 @@
 
     if (mode === 'learn') {
       updateChallengeStats();
-      setMessage('Mantenha o dedo pressionado numa nota para ouvir o som.');
+      createViolinBoard();
+      setMessage('Toque no instrumento digital ou escolha uma nota para ver o dedilhado.');
     } else if (mode === 'challenge') {
       updateChallengeStats();
       totalChallenges = 0;
       score = 0;
       updateProgress();
-      startChallenge();
+      createViolinBoard();
+      var isFreeOnEnter = window.DigitalInstrumentPad && typeof window.DigitalInstrumentPad.isFreePlayingMode === 'function' && window.DigitalInstrumentPad.isFreePlayingMode();
+      if (!isFreeOnEnter) {
+        startChallenge();
+      } else {
+        challengeTarget = null;
+        setMessage('Modo Dedilhado Livre: toque à vontade no ' + currentInstrument.nome + ' digital.');
+      }
     } else if (mode === 'staff') {
       resetChallengeSession(true);
       score = 0;
@@ -9698,6 +9930,13 @@
 
   function startChallenge() {
     var noteId, freq, nome, stringKey = null, pos = null;
+    /* Dedilhado Livre: nenhuma nota é sorteada nem cobrada */
+    if (currentMode !== 'challenge' ||
+      (window.DigitalInstrumentPad && typeof window.DigitalInstrumentPad.isFreePlayingMode === 'function' &&
+        window.DigitalInstrumentPad.isFreePlayingMode())) {
+      challengeTarget = null;
+      return;
+    }
 
     // Instrumentos de corda: escolhe corda e posição aleatória
     if (currentInstrument.tipo === 'corda' && FINGERBOARD.length > 0 && CORDAS.length > 0) {
@@ -9722,12 +9961,21 @@
 
     nome = getNoteNameInKey(noteId, currentKey);
     challengeTarget = { id: noteId, nome: nome, freq: freq, stringKey: stringKey, pos: pos };
-    setMessage('Qual é esta nota? Ouça com atenção.');
+    var boardEl = document.getElementById('violinBoard');
+    if (window.DigitalInstrumentPad && typeof window.DigitalInstrumentPad.updateChallengeTarget === 'function' && boardEl) {
+      window.DigitalInstrumentPad.updateChallengeTarget(boardEl, currentInstrument, challengeTarget);
+    }
+    var isFingeringChallenge = window.DigitalInstrumentPad &&
+      typeof window.DigitalInstrumentPad.getChallengeSubMode === 'function' &&
+      window.DigitalInstrumentPad.getChallengeSubMode() === 'fingering';
+    setMessage(isFingeringChallenge
+      ? ('Toque ' + nome + ' no instrumento digital (' + currentInstrument.nome + ').')
+      : 'Qual é esta nota? Ouça com atenção.');
     playNoteSound(challengeTarget.id, challengeTarget.freq);
-    document.getElementById('currentNoteDisplay').textContent = '?';
+    document.getElementById('currentNoteDisplay').textContent = isFingeringChallenge ? nome : '?';
     if (challengeTimeout) clearTimeout(challengeTimeout);
     challengeTimeout = setTimeout(function () {
-      setMessage('Escolha a nota que você ouviu.');
+      if (!isFingeringChallenge) setMessage('Escolha a nota que você ouviu.');
     }, 1200);
   }
 
@@ -9736,10 +9984,20 @@
     var nota = NOTAS.find(function (n) { return n.id === noteId; });
     if (!nota) return;
 
+    var isFreeChallenge = currentMode === 'challenge' &&
+      window.DigitalInstrumentPad &&
+      typeof window.DigitalInstrumentPad.isFreePlayingMode === 'function' &&
+      window.DigitalInstrumentPad.isFreePlayingMode();
     var nomeNaTonalidade = getNoteNameInKey(noteId, currentKey);
     if (currentMode === 'learn') {
       setMessage('Esta é a nota ' + nomeNaTonalidade + '. Mantenha pressionado para ouvir de novo.');
       speak('Nota ' + nomeNaTonalidade);
+    } else if (isFreeChallenge) {
+      var labelLivre = nomeNaTonalidade;
+      if (stringKey) labelLivre += ' · corda ' + getNoteNameInKey(stringKey, currentKey) + (position === 0 ? ' (solta)' : ' (' + position + 'º dedo)');
+      var dispLivre = document.getElementById('currentNoteDisplay');
+      if (dispLivre) dispLivre.textContent = labelLivre;
+      setMessage('Nota tocada: ' + labelLivre + '.');
     } else if (currentMode === 'challenge' && challengeTarget) {
       totalChallenges++;
       var noteMatch = noteId === challengeTarget.id;
@@ -9789,10 +10047,17 @@
         document.getElementById('currentNoteDisplay').textContent = targetLabel;
         var attemptedLabel = nomeNaTonalidade;
         if (stringKey) attemptedLabel += ' da corda ' + getNoteNameInKey(stringKey, currentKey);
-        setMessage('Você tocou ' + attemptedLabel + '. A esperada era ' + targetLabel + '. Vamos tentar de novo!');
+        var hintTxt = (window.DigitalInstrumentPad && typeof window.DigitalInstrumentPad.getFingeringHintForNote === 'function')
+          ? window.DigitalInstrumentPad.getFingeringHintForNote(currentInstrument, challengeTarget.id)
+          : '';
+        setMessage('Você tocou ' + attemptedLabel + '. A esperada era ' + targetLabel + (hintTxt ? ' (' + hintTxt + ')' : '') + '. Vamos tentar de novo!');
         speak('Vamos tentar de novo. A nota era ' + targetLabel);
-        // Mostra qual era a nota esperada no espelho do instrumento (para feedback).
+        // Mostra qual era a nota esperada no instrumento digital (para feedback).
         highlightViolinCellByTarget(challengeTarget);
+        var boardFb = document.getElementById('violinBoard');
+        if (window.DigitalInstrumentPad && typeof window.DigitalInstrumentPad.showCorrectFingeringFeedback === 'function' && boardFb) {
+          window.DigitalInstrumentPad.showCorrectFingeringFeedback(boardFb, currentInstrument, challengeTarget);
+        }
         // Remove o destaque antes do próximo desafio (para não entregar a próxima resposta).
         setTimeout(function () {
           clearViolinHighlight();
@@ -10140,6 +10405,12 @@
     modal.classList.remove('hidden');
 
     var listBody = document.getElementById('staffLeaderboardListBody');
+    if (window.OfflineManager && window.OfflineManager.isOffline()) {
+      if (listBody) {
+        listBody.innerHTML = '<tr><td colspan="3" style="padding: 1.1rem; text-align: center; color: var(--text-soft);"><strong>Sem internet.</strong><br>O Ranking online precisa de conexão com a internet para ser acessado.</td></tr>';
+      }
+      return;
+    }
     if (listBody) {
       listBody.innerHTML = '<tr><td colspan="3" style="padding: 1rem; text-align: center; color: var(--text-soft);">Carregando recordes...</td></tr>';
     }
@@ -11574,10 +11845,14 @@
       });
       activePointerNotes[pointerId] = data;
 
-      if (currentMode === 'challenge') {
+      var isEarChallengeMode = currentMode === 'challenge' &&
+        !(window.DigitalInstrumentPad && typeof window.DigitalInstrumentPad.isFreePlayingMode === 'function' && window.DigitalInstrumentPad.isFreePlayingMode());
+      if (isEarChallengeMode) {
         document.getElementById('currentNoteDisplay').textContent = '?';
       } else {
-        document.getElementById('currentNoteDisplay').textContent = getNoteNameInKey(noteId, currentKey);
+        var noteDispText = getNoteNameInKey(noteId, currentKey);
+        if (stringKey) noteDispText += ' · corda ' + getNoteNameInKey(stringKey, currentKey);
+        document.getElementById('currentNoteDisplay').textContent = noteDispText;
         clearViolinHighlight();
         cell.classList.add('highlight');
       }
@@ -12367,11 +12642,51 @@
     if (tunerPresetSel) {
       renderTunerPresetDynamicInfo();
       tunerPresetSel.addEventListener('change', function () {
+        var val = tunerPresetSel.value || 'chromatic';
+        /* Ajusta automaticamente a transposicao conforme o instrumento selecionado */
+        if (val === 'clarinete' || val === 'trompete') tunerTransposition = 'Bb';
+        else if (val === 'saxofone') tunerTransposition = 'Eb';
+        else if (val === 'trompa') tunerTransposition = 'F';
+        else tunerTransposition = 'C';
+        document.querySelectorAll('#tunerTranspPills [data-tuner-transp]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tuner-transp') === tunerTransposition);
+        });
+        stopTunerDrone();
         renderTunerPresetDynamicInfo();
         tunerSmoothedFreq = 0;
         tunerRawHistory = [];
         if (!tunerRunning) return;
         setMessage('Preset alterado para ' + tunerPresetSel.options[tunerPresetSel.selectedIndex].text + '.');
+      });
+    }
+
+    var btnTunerA4Down = document.getElementById('btnTunerA4Down');
+    var btnTunerA4Up = document.getElementById('btnTunerA4Up');
+    var tunerA4ValEl = document.getElementById('tunerA4Value');
+    function syncTunerA4(delta) {
+      tunerA4Hz = Math.max(432, Math.min(446, tunerA4Hz + delta));
+      if (tunerA4ValEl) tunerA4ValEl.textContent = tunerA4Hz + ' Hz';
+      stopTunerDrone();
+      renderTunerPresetDynamicInfo();
+    }
+    if (btnTunerA4Down) btnTunerA4Down.addEventListener('click', function () { syncTunerA4(-1); });
+    if (btnTunerA4Up) btnTunerA4Up.addEventListener('click', function () { syncTunerA4(1); });
+
+    document.querySelectorAll('#tunerTranspPills [data-tuner-transp]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        tunerTransposition = btn.getAttribute('data-tuner-transp') || 'C';
+        document.querySelectorAll('#tunerTranspPills [data-tuner-transp]').forEach(function (b) {
+          b.classList.toggle('active', b === btn);
+        });
+      });
+    });
+
+    var btnTunerAccMode = document.getElementById('btnTunerAccidentalMode');
+    if (btnTunerAccMode) {
+      btnTunerAccMode.addEventListener('click', function () {
+        tunerPreferFlats = !tunerPreferFlats;
+        btnTunerAccMode.textContent = tunerPreferFlats ? '♭ Bemol' : '♯ Sustenido';
+        renderTunerPresetDynamicInfo();
       });
     }
     var tunerMicOpenSettingsBtn = document.getElementById('tunerMicOpenSettingsBtn');
@@ -13186,8 +13501,16 @@
       }
 
       if (isExternalVideo) {
-        var videoUrlToPlay = getDropboxDirectLink(fData.videoUrl);
-        renderVideoPlayer(videoUrlToPlay);
+        if (window.OfflineManager && window.OfflineManager.isOffline()) {
+          videoWrap.innerHTML = window.OfflineManager.renderOnlineRequiredCard(
+            'Vídeo disponível apenas com internet',
+            'Os vídeos das fases do MSA ficam na nuvem. Conecte-se à internet para assistir.'
+          );
+          if (typeof window.gemRefreshLucide === 'function') window.gemRefreshLucide();
+        } else {
+          var videoUrlToPlay = getDropboxDirectLink(fData.videoUrl);
+          renderVideoPlayer(videoUrlToPlay);
+        }
       } else {
         fetchLocalVideoBlob();
       }
@@ -13286,8 +13609,16 @@
       }
 
       if (isExternalAudio) {
-        var audioUrlToPlay = getDropboxDirectLink(fData.audioUrl);
-        renderAudioPlayer(audioUrlToPlay);
+        if (window.OfflineManager && window.OfflineManager.isOffline()) {
+          audioWrap.innerHTML = window.OfflineManager.renderOnlineRequiredCard(
+            'Podcast disponível apenas com internet',
+            'Os áudios das fases do MSA ficam na nuvem. Conecte-se à internet para ouvir.'
+          );
+          if (typeof window.gemRefreshLucide === 'function') window.gemRefreshLucide();
+        } else {
+          var audioUrlToPlay = getDropboxDirectLink(fData.audioUrl);
+          renderAudioPlayer(audioUrlToPlay);
+        }
       } else {
         fetchLocalAudioBlob();
       }
@@ -13317,23 +13648,30 @@
       quizWrap.innerHTML = '';
       if (fData && fData.quizUrl) {
         quizCard.style.display = '';
+        if (window.OfflineManager && window.OfflineManager.isOffline()) {
+          quizWrap.innerHTML = window.OfflineManager.renderOnlineRequiredCard(
+            'Quiz disponível apenas com internet',
+            'O Quiz da fase abre em um serviço externo (NotebookLM). Conecte-se à internet para responder.'
+          );
+          if (typeof window.gemRefreshLucide === 'function') window.gemRefreshLucide();
+        } else {
+          var link = document.createElement('a');
+          link.className = 'msa-quiz-btn';
+          link.href = fData.quizUrl;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.innerHTML = '<i data-lucide="external-link" style="width: 18px; height: 18px;"></i> Responder Quiz';
 
-        var link = document.createElement('a');
-        link.className = 'msa-quiz-btn';
-        link.href = fData.quizUrl;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.innerHTML = '<i data-lucide="external-link" style="width: 18px; height: 18px;"></i> Responder Quiz';
+          var desc = document.createElement('p');
+          desc.style.fontSize = '0.85rem';
+          desc.style.color = 'var(--text-soft)';
+          desc.style.marginTop = '0.5rem';
+          desc.style.textAlign = 'center';
+          desc.textContent = 'Clique no botão acima para abrir e responder ao quiz em uma nova aba de forma segura!';
 
-        var desc = document.createElement('p');
-        desc.style.fontSize = '0.85rem';
-        desc.style.color = 'var(--text-soft)';
-        desc.style.marginTop = '0.5rem';
-        desc.style.textAlign = 'center';
-        desc.textContent = 'Clique no botão acima para abrir e responder ao quiz em uma nova aba de forma segura!';
-
-        quizWrap.appendChild(link);
-        quizWrap.appendChild(desc);
+          quizWrap.appendChild(link);
+          quizWrap.appendChild(desc);
+        }
       } else {
         quizCard.style.display = 'none';
       }
