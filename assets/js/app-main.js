@@ -4818,9 +4818,9 @@
   function startNoteSoundForPointer(noteId, freqHz, onReady, bypassKey) {
     if (!soundEnabled) return function () { };
     var nota = NOTAS.find(function (n) { return n.id === noteId; });
-    if (!nota) return function () { };
-    var freq = (freqHz != null && freqHz > 0) ? freqHz : nota.freq;
-    if (!bypassKey) {
+    if (!nota && !(freqHz != null && isFinite(freqHz) && freqHz > 0)) return function () { };
+    var freq = (freqHz != null && isFinite(freqHz) && freqHz > 0) ? freqHz : nota.freq;
+    if (!bypassKey && nota) {
       freq = getFreqInKey(noteId, freq, currentKey);
     }
     var ctx = getAudioContext();
@@ -4900,9 +4900,9 @@
   function playNoteSound(noteId, freqHz, bypassKey) {
     if (!soundEnabled) return;
     var nota = NOTAS.find(function (n) { return n.id === noteId; });
-    if (!nota) return;
-    var freq = (freqHz != null && freqHz > 0) ? freqHz : nota.freq;
-    if (!bypassKey) {
+    if (!nota && !(freqHz != null && isFinite(freqHz) && freqHz > 0)) return;
+    var freq = (freqHz != null && isFinite(freqHz) && freqHz > 0) ? freqHz : nota.freq;
+    if (!bypassKey && nota) {
       freq = getFreqInKey(noteId, freq, currentKey);
     }
 
@@ -11883,10 +11883,11 @@
         onNoteEnd(prev.noteId, prev.freq, prev.stringKey, prev.position, prev.displayLabel);
       }
 
+      var exactFreq = cell.dataset.exactFreq === '1';
       var data = { noteId: noteId, freq: freq, stringKey: stringKey, position: position, displayLabel: displayLabel, cell: cell, stop: null, cancelInit: null };
       data.cancelInit = startNoteSoundForPointer(noteId, freq, function (fn) {
         data.stop = fn;
-      });
+      }, exactFreq);
       activePointerNotes[pointerId] = data;
 
       var isEarChallengeMode = currentMode === 'challenge' &&

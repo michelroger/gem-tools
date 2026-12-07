@@ -285,7 +285,7 @@
       /* 8 semitons da 1ª posição (da esquerda 4º dedo = 7 até a direita Solta = 0) */
       semitones: [
         { st: 7, colTitle: '4º',   fingerTag: '4º',   fingerInfo: '4º dedo',       isTape: true  },
-        { st: 6, colTitle: '3º♯',  fingerTag: '3º♯',  fingerInfo: '3º alto / 4º♭', isTape: false },
+        { st: 6, colTitle: '3º/4º',fingerTag: '3º/4º',fingerInfo: '3º alto ou 4º baixo', isTape: false },
         { st: 5, colTitle: '3º',   fingerTag: '3º',   fingerInfo: '3º dedo',       isTape: true  },
         { st: 4, colTitle: '2º♯',  fingerTag: '2º',   fingerInfo: '2º dedo alto',  isTape: true  },
         { st: 3, colTitle: '2º♭',  fingerTag: '2º♭',  fingerInfo: '2º dedo baixo', isTape: false },
@@ -303,7 +303,7 @@
       ],
       semitones: [
         { st: 7, colTitle: '4º',   fingerTag: '4º',   fingerInfo: '4º dedo',       isTape: true  },
-        { st: 6, colTitle: '3º♯',  fingerTag: '3º♯',  fingerInfo: '3º alto / 4º♭', isTape: false },
+        { st: 6, colTitle: '3º/4º',fingerTag: '3º/4º',fingerInfo: '3º alto ou 4º baixo', isTape: false },
         { st: 5, colTitle: '3º',   fingerTag: '3º',   fingerInfo: '3º dedo',       isTape: true  },
         { st: 4, colTitle: '2º♯',  fingerTag: '2º',   fingerInfo: '2º dedo alto',  isTape: true  },
         { st: 3, colTitle: '2º♭',  fingerTag: '2º♭',  fingerInfo: '2º dedo baixo', isTape: false },
@@ -656,6 +656,7 @@
             ' ' + (inst.cordaClasses[sObj.key] || '');
           btn.dataset.noteId = chroma.id;
           btn.dataset.freq = freq.toFixed(2);
+          btn.dataset.exactFreq = '1';
           btn.dataset.stringKey = sObj.key;
           btn.dataset.position = String(compatPos);
           btn.dataset.displayLabel = noteLabel;
