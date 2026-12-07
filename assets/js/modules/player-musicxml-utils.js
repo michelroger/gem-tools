@@ -449,11 +449,12 @@
           if (!isFinite(durationDiv) || durationDiv <= 0) durationDiv = 0;
           var durSec = Math.max(0.06, (durationDiv / divisions) * (60 / tempo));
 
-          // Se a nota (ou qualquer voz sincronizada nesse tempo) possui fermata, prolonga o som
+          // Se a nota (ou qualquer voz sincronizada nesse tempo) possui fermata, prolonga de forma musical
           var fermataKey = measureIdx + ':' + Math.round((noteStartTick / divisions) * 1000);
           var hasFermata = !!noteNode.querySelector('notations fermata, fermata') || !!fermataMap[fermataKey];
           if (hasFermata) {
-            durSec = Math.max(durSec * 2.35, durSec + 1.1);
+            var fermExtraSec = Math.min(2.2, Math.max(0.9, durSec * 0.65));
+            durSec = durSec + fermExtraSec;
           }
 
           if (!isChord) {

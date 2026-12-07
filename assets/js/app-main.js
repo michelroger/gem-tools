@@ -9210,16 +9210,41 @@
       // Pequena variação de dinâmica para reduzir efeito "machine gun".
       var humanGain = gain * (0.96 + (Math.random() * 0.08));
       var playOpts = buildSoundfontPlayOptions(dur, humanGain);
-      if (isFermata && dur > 0.5) {
-        var fermSlice = (event.fermataDurationSec && event.fermataDurationSec > 0)
-          ? Math.min(dur, (event.fermataDurationSec * 0.94) / rate)
-          : dur;
-        var fadeDur = Math.max(0.65, Math.min(3.2, Math.min(dur * 0.72, fermSlice * 0.62)));
-        var holdDur = Math.max(0.18, dur - fadeDur);
-        playOpts.duration = holdDur;
-        playOpts.release = fadeDur;
+      if (isFermata) {
+        playOpts.duration = dur;
+        playOpts.release = 0.22;
       }
       var note = instrument.play(noteName, startAtCtx, playOpts);
+      // Garante sustentação contínua (loop) em notas longas/fermatas para nunca cair em silêncio
+      if (note && note.source && note.source.buffer && (isFermata || dur > 1.4)) {
+        try {
+          var bufDur = note.source.buffer.duration;
+          if (bufDur > 0.6 && !note.source.loop) {
+            note.source.loop = true;
+            note.source.loopStart = bufDur * 0.32;
+            note.source.loopEnd = bufDur * 0.76;
+          }
+        } catch (eLoop) { }
+      }
+      // Diminuendo gradativo contínuo na fermata (sem silêncio antes do fim)
+      if (isFermata && dur > 0.45 && note && note.env && note.env.value) {
+        try {
+          var g0 = playOpts.gain || humanGain;
+          var fermSlice = (event.fermataDurationSec && event.fermataDurationSec > 0)
+            ? Math.min(dur, (event.fermataDurationSec * 0.94) / rate)
+            : dur;
+          var fadeDur = Math.max(0.75, Math.min(2.6, Math.min(dur * 0.72, fermSlice * 0.68)));
+          var holdDur = Math.max(0.18, dur - fadeDur);
+          var fadeStart = startAtCtx + holdDur;
+          var fadeMid = fadeStart + fadeDur * 0.60;
+          var fadeEnd = startAtCtx + dur;
+          note.env.value.cancelScheduledValues(startAtCtx);
+          note.env.value.setValueAtTime(g0, startAtCtx);
+          note.env.value.setValueAtTime(g0, fadeStart);
+          note.env.value.linearRampToValueAtTime(Math.max(0.04, g0 * 0.45), fadeMid);
+          note.env.value.linearRampToValueAtTime(Math.max(0.015, g0 * 0.06), fadeEnd);
+        } catch (eFerm) { }
+      }
       if (isVoiceInstrument) {
         var ctxSf = getAudioContext();
         if (ctxSf) schedulePlayerSungSolfejo(ctxSf, startAtCtx, event.freq, dur, playerPlayToken);

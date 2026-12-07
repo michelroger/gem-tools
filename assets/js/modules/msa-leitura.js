@@ -877,15 +877,20 @@
       var breathGap = Math.min(0.080, Math.max(0.035, dur * 0.14));
       var voicedDur = Math.max(0.06, dur - breathGap);
 
-      // Fade-out suave: em fermatas faz diminuendo gradativo nos últimos 55% do som
+      // Fade-out suave: em fermatas faz diminuendo gradativo contínuo até o fim (sem silêncio)
       var fadeLen = isFermata
-        ? Math.max(0.45, voicedDur * 0.55)
+        ? Math.max(0.55, voicedDur * 0.60)
         : Math.min(0.055, Math.max(0.020, voicedDur * 0.22));
       var fadeStart = t + voicedDur - fadeLen;
 
       if (fadeStart > t) {
         g.gain.setValueAtTime(1.0, fadeStart);
-        g.gain.linearRampToValueAtTime(0.0001, t + voicedDur);
+        if (isFermata) {
+          g.gain.linearRampToValueAtTime(0.45, fadeStart + fadeLen * 0.60);
+          g.gain.linearRampToValueAtTime(0.05, t + voicedDur);
+        } else {
+          g.gain.linearRampToValueAtTime(0.0001, t + voicedDur);
+        }
       } else {
         g.gain.setValueAtTime(1.0, t);
         g.gain.linearRampToValueAtTime(0.0001, t + voicedDur);
@@ -1156,16 +1161,37 @@
     var playOptions = (window.gemPlayerAudio && typeof window.gemPlayerAudio.buildSoundfontPlayOptions === 'function')
       ? window.gemPlayerAudio.buildSoundfontPlayOptions(dur, 0.65)
       : { duration: dur, gain: 0.65, attack: 0.015, release: 0.25 };
-    if (ev.hasFermata && dur > 0.5) {
-      var msaFade = Math.max(0.55, Math.min(2.8, dur * 0.60));
-      playOptions.duration = Math.max(0.18, dur - msaFade);
-      playOptions.release = msaFade;
+    if (ev.hasFermata) {
+      playOptions.duration = dur;
+      playOptions.release = 0.22;
     }
 
     var loadedInst = loadedSoundfontCache[sfName];
     if (loadedInst && typeof loadedInst.play === 'function') {
       try {
         var note = loadedInst.play(noteName, t, playOptions);
+        if (note && note.source && note.source.buffer && (ev.hasFermata || dur > 1.4)) {
+          try {
+            var bDur = note.source.buffer.duration;
+            if (bDur > 0.6 && !note.source.loop) {
+              note.source.loop = true;
+              note.source.loopStart = bDur * 0.32;
+              note.source.loopEnd = bDur * 0.76;
+            }
+          } catch (eL) { }
+        }
+        if (ev.hasFermata && dur > 0.45 && note && note.env && note.env.value) {
+          try {
+            var g0 = playOptions.gain || 0.65;
+            var msaFade = Math.max(0.60, Math.min(2.4, dur * 0.62));
+            var fStart = t + Math.max(0.18, dur - msaFade);
+            note.env.value.cancelScheduledValues(t);
+            note.env.value.setValueAtTime(g0, t);
+            note.env.value.setValueAtTime(g0, fStart);
+            note.env.value.linearRampToValueAtTime(Math.max(0.04, g0 * 0.45), fStart + msaFade * 0.60);
+            note.env.value.linearRampToValueAtTime(Math.max(0.015, g0 * 0.06), t + dur);
+          } catch (eF) { }
+        }
         if (note && typeof note.stop === 'function') {
           activeInstrumentStops.push(note);
         }
