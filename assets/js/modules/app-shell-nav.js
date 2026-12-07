@@ -448,11 +448,23 @@
     function updateLockBtnUi() {
       btn.classList.toggle('is-locked', locked);
       btn.setAttribute('aria-pressed', locked ? 'true' : 'false');
-      btn.setAttribute('title', locked ? 'Tela e zoom travados (toque para liberar)' : 'Travar rotação e zoom da tela');
+      btn.setAttribute('title', locked ? 'Tela e zoom travados (toque para liberar)' : 'Travar rotação e zoom da tela enquanto toca');
       btn.setAttribute('aria-label', locked ? 'Liberar rotação e zoom da tela' : 'Travar rotação e zoom da tela');
-      btn.innerHTML = '<i data-lucide="' + (locked ? 'lock' : 'unlock') + '" aria-hidden="true"></i>';
+      btn.innerHTML =
+        '<i data-lucide="' + (locked ? 'lock' : 'unlock') + '" aria-hidden="true"></i>' +
+        '<span>' + (locked ? 'Tela travada' : 'Travar tela') + '</span>';
       if (window.gemRefreshLucide) window.gemRefreshLucide();
     }
+
+    window.gemUnlockScreenIfLocked = function () {
+      if (!locked) return;
+      locked = false;
+      document.documentElement.classList.remove('gem-screen-locked');
+      document.body.classList.remove('gem-screen-locked');
+      setViewportMeta(VIEWPORT_UNLOCKED);
+      unlockOrientationNow();
+      updateLockBtnUi();
+    };
 
     function lockOrientationNow() {
       try {

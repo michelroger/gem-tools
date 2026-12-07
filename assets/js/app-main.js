@@ -9580,6 +9580,9 @@
       if (pdfWrap) pdfWrap.innerHTML = '';
       if (quizWrap) quizWrap.innerHTML = '';
     }
+    if (mode !== 'learn' && mode !== 'challenge' && typeof window.gemUnlockScreenIfLocked === 'function') {
+      window.gemUnlockScreenIfLocked();
+    }
     currentMode = mode;
     // Registra métrica de funcionalidade acessada
     if (typeof window.FirebaseSync !== 'undefined' && window.FirebaseSync.isActive()) {

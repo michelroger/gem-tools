@@ -2610,3 +2610,57 @@ body.gem-screen-locked {
   opacity: 1;
   transform: translate(-50%, 0);
 }
+
+/* Cabeçalho da seção Aprender/Desafio com botão de travar tela/zoom */
+.di-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+#violinSection .di-section-header .violin-title {
+  margin: 0 !important;
+  text-align: left;
+  flex: 1 1 auto;
+}
+
+.di-screen-lock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.34rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 81, 50, 0.24);
+  background: #ffffff;
+  color: #0f5132;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+
+.di-screen-lock-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.di-screen-lock-btn:hover {
+  background: #edf7f1;
+}
+
+.di-screen-lock-btn.is-locked {
+  background: #0f5132 !important;
+  color: #ffffff !important;
+  border-color: #0f5132 !important;
+  box-shadow: 0 2px 8px rgba(15, 81, 50, 0.28);
+}
+
+[data-theme="dark"] .di-screen-lock-btn {
+  background: #1b2420;
+  color: #a7f3d0;
+  border-color: rgba(167, 243, 208, 0.28);
+}
