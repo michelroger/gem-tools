@@ -5377,12 +5377,114 @@
     }
   }
 
+  var USER_SETTINGS_STORAGE_KEY = 'gem_user_settings_v1';
+  var userSettingsHydrated = false;
+
+  function saveUserSettings() {
+    if (!userSettingsHydrated) return;
+    try {
+      var payload = {
+        instrumentId: currentInstrument ? currentInstrument.id : 'violino',
+        keyId: currentKey ? currentKey.id : 'do',
+        clefId: currentClef || 'sol',
+        soundEnabled: !!soundEnabled,
+        calmMode: !!calmMode,
+        narrationEnabled: !!narrationEnabled,
+        playerSelectedAfinacao: playerSelectedAfinacao || 'do',
+        playerSelectedVoices: Array.isArray(playerSelectedVoices) && playerSelectedVoices.length ? playerSelectedVoices.slice() : ['s'],
+        playerMetronomeEnabled: !!playerMetronomeEnabled,
+        playerAutoScrollEnabled: !!playerAutoScrollEnabled,
+        playerLoopEnabled: !!playerLoopEnabled,
+        playerColorizedNotes: !!playerColorizedNotes,
+        playerNoteNameLabels: !!playerNoteNameLabels,
+        playerShowFingering: !!playerShowFingering,
+        playerShowBowing: !!playerShowBowing,
+        playerShowLyrics: !!playerShowLyrics,
+        playerShowMeasureNumbers: !!playerShowMeasureNumbers
+      };
+      localStorage.setItem(USER_SETTINGS_STORAGE_KEY, JSON.stringify(payload));
+    } catch (eSaveCfg) { }
+  }
+
+  function loadSavedUserSettings() {
+    try {
+      var raw = localStorage.getItem(USER_SETTINGS_STORAGE_KEY);
+      if (!raw) {
+        userSettingsHydrated = true;
+        return;
+      }
+      var s = JSON.parse(raw);
+      if (!s || typeof s !== 'object') {
+        userSettingsHydrated = true;
+        return;
+      }
+      if (s.instrumentId) {
+        var foundInst = INSTRUMENTOS.find(function (i) { return i.id === s.instrumentId; });
+        if (foundInst) {
+          currentInstrument = foundInst;
+          CORDAS = currentInstrument.cordas || [];
+          CORDA_CLASS = currentInstrument.cordaClasses || {};
+          FINGERBOARD = currentInstrument.fingerboard || [];
+          FREQ_BOARD = currentInstrument.freqBoard || [];
+        }
+      }
+      if (s.keyId) {
+        var foundKey = TONALIDADES.find(function (k) { return k.id === s.keyId; });
+        if (foundKey) currentKey = foundKey;
+      }
+      if (s.clefId) {
+        var foundClef = CLAVES.find(function (c) { return c.id === s.clefId; });
+        if (foundClef) currentClef = foundClef.id;
+      }
+      if (typeof s.soundEnabled === 'boolean') soundEnabled = s.soundEnabled;
+      if (typeof s.calmMode === 'boolean') calmMode = s.calmMode;
+      if (typeof s.narrationEnabled === 'boolean') narrationEnabled = s.narrationEnabled;
+      if (typeof s.playerSelectedAfinacao === 'string' && s.playerSelectedAfinacao) {
+        playerSelectedAfinacao = s.playerSelectedAfinacao;
+      }
+      if (Array.isArray(s.playerSelectedVoices) && s.playerSelectedVoices.length) {
+        playerSelectedVoices = s.playerSelectedVoices.slice();
+      }
+      if (typeof s.playerMetronomeEnabled === 'boolean') playerMetronomeEnabled = s.playerMetronomeEnabled;
+      if (typeof s.playerAutoScrollEnabled === 'boolean') playerAutoScrollEnabled = s.playerAutoScrollEnabled;
+      if (typeof s.playerLoopEnabled === 'boolean') playerLoopEnabled = s.playerLoopEnabled;
+      if (typeof s.playerColorizedNotes === 'boolean') playerColorizedNotes = s.playerColorizedNotes;
+      if (typeof s.playerNoteNameLabels === 'boolean') playerNoteNameLabels = s.playerNoteNameLabels;
+      if (typeof s.playerShowFingering === 'boolean') playerShowFingering = s.playerShowFingering;
+      if (typeof s.playerShowBowing === 'boolean') playerShowBowing = s.playerShowBowing;
+      if (typeof s.playerShowLyrics === 'boolean') playerShowLyrics = s.playerShowLyrics;
+      if (typeof s.playerShowMeasureNumbers === 'boolean') playerShowMeasureNumbers = s.playerShowMeasureNumbers;
+    } catch (eLoadCfg) { }
+    userSettingsHydrated = true;
+  }
+
+  function syncSettingsAudioButtonsUi() {
+    var btnSound = document.getElementById('btnSound');
+    if (btnSound) {
+      btnSound.classList.toggle('active', !soundEnabled);
+      btnSound.textContent = soundEnabled ? '🔈 Som' : '🔇 Sem som';
+    }
+    var btnCalm = document.getElementById('btnCalmMode');
+    if (btnCalm) {
+      btnCalm.classList.toggle('active', calmMode);
+    }
+    var btnNar = document.getElementById('btnNarration');
+    if (btnNar) {
+      btnNar.classList.toggle('active', narrationEnabled);
+    }
+    var quickLabel = document.getElementById('gemQuickInstrumentLabel');
+    if (quickLabel && currentInstrument && currentInstrument.nome) {
+      quickLabel.textContent = currentInstrument.nome;
+    }
+  }
+
   // ========== SELEÇÃO DE INSTRUMENTO ==========
   function setInstrument(instrumentId) {
     var inst = INSTRUMENTOS.find(function (i) { return i.id === instrumentId; });
     if (!inst) return;
 
     currentInstrument = inst;
+    saveUserSettings();
     createViolinBoard();
     updateViolinBoardLabels();
     clearViolinHighlight();
@@ -7265,6 +7367,7 @@
     window.UiCoreModule.setAriaPressed(measureNumToggle, playerShowMeasureNumbers);
     updatePlayerZoomLabel();
     syncPlayerMovementUi();
+    saveUserSettings();
   }
 
   function getPlayerScoreBeatsCount() {
@@ -13022,6 +13125,7 @@
     });
     updateStaffClefVisual();
     if (currentMode === 'staff') startStaffRound();
+    saveUserSettings();
   }
 
   // ========== METRÔNOMO ==========
@@ -14840,6 +14944,7 @@
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
     updateViolinBoardLabels();
+    saveUserSettings();
   }
 
   function hideSplashScreen() {
@@ -14974,10 +15079,12 @@
     if (aboutVersionLabel) aboutVersionLabel.textContent = APP_VERSION_LABEL;
     if (splashVersion) splashVersion.textContent = 'v' + APP_VERSION;
     initTheme();
+    loadSavedUserSettings();
     bootstrapScreenWakeLock();
     createInstrumentButtons();
     createKeyButtons();
     createClefButtons();
+    syncSettingsAudioButtonsUi();
     createViolinBoard();
     initStaff();
     createNoteButtons();
@@ -15022,6 +15129,10 @@
     }
     // PWA: registra o SW com atualização automática para a versão mais recente.
     registerServiceWorkerAutoUpdate();
+    window.addEventListener('pagehide', saveUserSettings);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') saveUserSettings();
+    });
     if (currentMode !== 'hinos' && currentMode !== 'player') {
       setMessage('Use o botão de configurações para escolher instrumento, tonalidade, clave e áudio.');
     }
