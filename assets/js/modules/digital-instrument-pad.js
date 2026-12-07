@@ -498,14 +498,14 @@
     var wrap = document.createElement('div');
     wrap.className = 'di-ebony-neck';
 
-    /* Cabeçalho: pestana + dedos (0 a 4) */
+    /* Cabeçalho: dedos (4º à esquerda → 1º e Solta à direita, como na mão esquerda) */
     var headerRow = document.createElement('div');
     headerRow.className = 'di-neck-header';
     headerRow.innerHTML = '<div class="di-neck-corner">Corda</div>';
     var fingerTitles = isCello
       ? ['Solta (0)', '1º Dedo', '2º/3º Dedo', '4º Dedo', 'Ext.']
       : ['Solta (0)', '1º Dedo', '2º Dedo', '3º Dedo', '4º Dedo'];
-    for (var pos = 0; pos <= 4; pos++) {
+    for (var pos = 4; pos >= 0; pos--) {
       var colH = document.createElement('div');
       colH.className = 'di-neck-pos' + (pos === 0 ? ' is-nut' : '');
       colH.textContent = fingerTitles[pos];
@@ -528,7 +528,7 @@
       wire.className = 'di-string-wire';
       row.appendChild(wire);
 
-      for (var p = 0; p <= 4; p++) {
+      for (var p = 4; p >= 0; p--) {
         var noteId = fingerboard[p][s];
         var freq = freqBoard[p] ? freqBoard[p][s] : undefined;
         var btn = document.createElement('button');
