@@ -597,6 +597,10 @@
           renderStringsPad(board, inst, getNoteNameFn);
         });
       });
+      var lockBtn = document.getElementById('btnGemScreenLock');
+      if (lockBtn) {
+        toolbar.appendChild(lockBtn);
+      }
       board.innerHTML = '';
       board.appendChild(toolbar);
     }
@@ -1241,6 +1245,13 @@
         else if (type === 'woodwind') titleEl.textContent = WOODWIND_SPECS[inst.id].title;
         else if (type === 'organ') titleEl.textContent = 'Órgão Eletrônico CCB — Teclado (Dó a Si)';
         else titleEl.textContent = inst.descricao || inst.nome;
+      }
+
+      /* Preserva o botão de travar tela antes de limpar o board */
+      var secHeader = document.querySelector('#violinSection .di-section-header');
+      var lockBtnEl = document.getElementById('btnGemScreenLock');
+      if (secHeader && lockBtnEl && lockBtnEl.parentNode !== secHeader) {
+        secHeader.appendChild(lockBtnEl);
       }
 
       board.innerHTML = '';
